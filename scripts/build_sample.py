@@ -237,10 +237,7 @@ def build(base, source_name, project, start, end, dup_start, hist_start, n_test,
         "answers": answers,
         "historySourceKeys": hist_source,
     }
-    out = ROOT / "src" / "data" / "sample.json"
-    out.write_text(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")))
-    size = out.stat().st_size
-    assert size < 2_000_000, f"bundle too big: {size}"
+    size = write_split(bundle)
 
     pri = collections.Counter(a["priority"] for a in answers.values())
     top, topn = pri.most_common(1)[0]
@@ -255,7 +252,7 @@ def build(base, source_name, project, start, end, dup_start, hist_start, n_test,
         f"- Priority mapping: Blocker→Highest, Critical→High, Major→Medium, Minor→Low, Trivial→Lowest.",
         f"- Test priorities: {dict(pri)}. Base rate: always '{top}' is exact on {topn}/{len(answers)} ({topn / len(answers):.0%}) and within one level on {within}/{len(answers)} ({within / len(answers):.0%}).",
         f"- Duplicate base rate: {len(dups)}/{len(answers)} ({len(dups) / len(answers):.0%}) of test issues are duplicates.",
-        "- Imported text: issue keys and URLs replaced, code and log blocks collapsed, descriptions cut to 1,500 characters. Original keys appear only in `answers` and `historySourceKeys`.",
+        "- Imported text: issue keys and URLs replaced, code and log blocks collapsed, descriptions cut to 1,500 characters. Original keys appear only in `src/data/answer-key.json`, which the app reads only after a call is sealed.",
         "",
         "## Duplicates in the test set (maintainers' decisions)",
         "",
@@ -267,9 +264,24 @@ def build(base, source_name, project, start, end, dup_start, hist_start, n_test,
     print("\n".join(md[:12]))
 
 
+def write_split(bundle):
+    """Issues the agent may see go to sample-issues.json; the maintainers' decisions and original
+    keys go to answer-key.json, which only src/reveal.js imports, after a call is sealed."""
+    data = ROOT / "src" / "data"
+    issues = {k: bundle[k] for k in ("source", "project", "fetchedAt", "window", "history", "test")}
+    key = {"project": bundle["project"], "fetchedAt": bundle["fetchedAt"], "answers": bundle["answers"],
+           "historySourceKeys": bundle["historySourceKeys"]}
+    (data / "sample-issues.json").write_text(json.dumps(issues, ensure_ascii=False, separators=(",", ":")))
+    (data / "answer-key.json").write_text(json.dumps(key, ensure_ascii=False, separators=(",", ":")))
+    size = sum((data / f).stat().st_size for f in ("sample-issues.json", "answer-key.json"))
+    assert size < 2_000_000, f"bundle too big: {size}"
+    return size
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--survey", action="store_true")
+    ap.add_argument("--split-existing", help="split an existing combined sample.json without refetching")
     ap.add_argument("--projects", default="KAFKA,FLINK,SPARK")
     ap.add_argument("--project", default="KAFKA")
     ap.add_argument("--start", default="2026-07-01")
@@ -280,6 +292,9 @@ def main():
     ap.add_argument("--dups", type=int, default=15)
     ap.add_argument("--history", type=int, default=200)
     a = ap.parse_args()
+    if a.split_existing:
+        print(f"split, {write_split(json.loads(Path(a.split_existing).read_text()))} bytes")
+        return
     base, name = pick_source()
     print(f"Source: {base}")
     if a.survey:

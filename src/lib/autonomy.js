@@ -12,9 +12,9 @@ const fmt = (x) => (x === null || x === undefined ? 'n/a' : `${Math.round(x * 10
 
 /**
  * Decide one field. `scores` is scoreAll() output, `items` the scored items in seal order,
- * `forced` true when an admin forced suggest-only. Returns { field, mode: 'auto'|'suggest', earned, reasons, checks }.
+ * `forced` true when an admin forced suggest-only; `recentItems` (sample and live outcomes in order) feed the misses rule. Returns { field, mode: 'auto'|'suggest', earned, reasons, checks }.
  */
-export function decide(field, scores, items, { forced = false, config = AUTONOMY } = {}) {
+export function decide(field, scores, items, { forced = false, config = AUTONOMY, recentItems = items } = {}) {
   const a = scores.agent, m = scores.mode, t = scores.text;
   const checks = [];
   checks.push({ label: `at least ${config.minScored} scored calls`, ok: a.n >= config.minScored, value: `${a.n}` });
@@ -38,7 +38,7 @@ export function decide(field, scores, items, { forced = false, config = AUTONOMY
     throw new Error(`unknown field ${field}`);
   }
 
-  const recent = items.slice(-config.recent.window);
+  const recent = recentItems.slice(-config.recent.window);
   const misses = recent.filter((it) => isMiss(field, it)).length;
   checks.push({ label: `fewer than ${config.recent.maxMisses} misses in the last ${config.recent.window}`, ok: misses < config.recent.maxMisses, value: `${misses} of ${recent.length}` });
 

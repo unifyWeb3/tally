@@ -7,7 +7,7 @@ Fetched 2026-12-20T23:24:09+00:00 from https://issues.apache.org/jira by `script
 - Priority mapping: Blocker→Highest, Critical→High, Major→Medium, Minor→Low, Trivial→Lowest.
 - Test priorities: {'Low': 20, 'Medium': 31, 'Highest': 2, 'High': 5, 'Lowest': 2}. Base rate: always 'Medium' is exact on 31/60 (52%) and within one level on 56/60 (93%).
 - Duplicate base rate: 15/60 (25%) of test issues are duplicates.
-- Imported text: issue keys and URLs replaced, code and log blocks collapsed, descriptions cut to 1,500 characters. Original keys appear only in `answers` and `historySourceKeys`.
+- Imported text: issue keys and URLs replaced, code and log blocks collapsed, descriptions cut to 1,500 characters. Original keys appear only in `src/data/answer-key.json`, which the app reads only after a call is sealed.
 
 ## Duplicates in the test set (maintainers' decisions)
 

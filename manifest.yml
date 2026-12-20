@@ -1,0 +1,117 @@
+modules:
+  rovo:agent:
+    - key: tally-triage
+      name: Tally triage
+      description: Triages Jira issues (priority and duplicates), seals every call before the outcome is known, scores it, and only acts on its own for a field once its record earns it.
+      prompt: resource:agent-prompt;agent.txt
+      conversationStarters:
+        - Triage the next 10 issues in this project
+        - Show my track record
+        - Why did you call this a duplicate?
+      actions:
+        - get-batch
+        - submit-calls
+        - get-record
+  action:
+    - key: get-batch
+      name: Get batch to triage
+      function: getBatch
+      actionVerb: GET
+      description: Returns the next untriaged issues in a Jira project (up to 10), each with its summary, description and evidence E1-E5 (earlier similar issues with priority, status and resolution). Call this before every triage.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN.
+        size:
+          title: Batch size
+          type: integer
+          required: false
+          description: How many issues to triage, 1 to 10. Default 10.
+    - key: submit-calls
+      name: Submit triage calls
+      function: submitCalls
+      actionVerb: UPDATE
+      description: Seals the agent's triage calls for a batch from get-batch, then applies or suggests them according to each field's earned autonomy, and reports the result. Call once per batch.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key the batch came from.
+        callsJson:
+          title: Calls (JSON)
+          type: string
+          required: true
+          description: 'JSON array of calls: [{"issueKey","priority","duplicateOf" (issue key or null),"confidence" (0-1),"evidenceIds" (["E1"]),"reason" (max 280 chars)}]'
+    - key: get-record
+      name: Get track record
+      function: getRecord
+      actionVerb: GET
+      description: Returns Tally's sealed track record for a project in plain text, scored against real outcomes and two baselines, with which fields earned autonomy and where Tally loses.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key.
+  jira:projectPage:
+    - key: tally-project-page
+      resource: project-page
+      resolver:
+        function: resolver
+      render: native
+      title: Tally
+  jira:issuePanel:
+    - key: tally-issue-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: Tally call
+      icon: resource:icons;tally.svg
+  trigger:
+    - key: tally-issue-updated
+      function: issueUpdated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: tally-daily-sweep
+      function: sweep
+      interval: day
+  function:
+    - key: getBatch
+      handler: index.getBatch
+    - key: submitCalls
+      handler: index.submitCalls
+    - key: getRecord
+      handler: index.getRecord
+    - key: resolver
+      handler: index.resolver
+    - key: issueUpdated
+      handler: index.issueUpdated
+    - key: sweep
+      handler: index.sweep
+resources:
+  - key: project-page
+    path: src/frontend/projectPage.jsx
+  - key: issue-panel
+    path: src/frontend/issuePanel.jsx
+  - key: agent-prompt
+    path: prompts
+  - key: icons
+    path: static/icons
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/2d507bac-1604-4a41-b0bb-27d8ec5c1a71
