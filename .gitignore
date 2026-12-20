@@ -1,0 +1,6 @@
+.env
+.forge-env
+node_modules/
+ops/
+notes/
+__pycache__/

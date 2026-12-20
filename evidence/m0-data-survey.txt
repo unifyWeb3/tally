@@ -1,0 +1,5 @@
+# M0 data survey, 2026-12-21T00:25:32+01:00
+Source: https://issues.apache.org/jira
+KAFKA: 530 issues in window, 21 Duplicate, 6 with a Duplicate link to an earlier issue; priority {'Highest': 21, 'High': 13, 'Medium': 137, 'Low': 110, 'Lowest': 6}; majority=Medium exact 48%, within-one 91%
+FLINK: 963 issues in window, 20 Duplicate, 10 with a Duplicate link to an earlier issue; priority {'Highest': 12, 'High': 27, 'Medium': 482, 'Low': 83, 'Lowest': 0}; majority=Medium exact 80%, within-one 98%
+SPARK: 2458 issues in window, 45 Duplicate, 25 with a Duplicate link to an earlier issue; priority {'Highest': 17, 'High': 4, 'Medium': 1732, 'Low': 211, 'Lowest': 15}; majority=Medium exact 88%, within-one 98%
