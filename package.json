@@ -1,0 +1,11 @@
+{
+  "name": "tally",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI triage that has to earn its permissions: a Rovo agent whose Jira triage calls are sealed, scored and given autonomy per field.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}

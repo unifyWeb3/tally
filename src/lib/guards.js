@@ -1,0 +1,71 @@
+// Guards: pure checks that run before Tally touches Jira. The agent decides; these only refuse unsafe moves.
+export const LEVELS = ['Lowest', 'Low', 'Medium', 'High', 'Highest'];
+export const URGENT = new Set(['Highest', 'High']);
+export const RELATE_BELOW = 0.5;
+
+export const rank = (p) => LEVELS.indexOf(p);
+
+/** Validate the shape of one call from the agent. Returns { ok, errors, call } with a normalised call. */
+export function validateCall(raw) {
+  const errors = [];
+  if (!raw || typeof raw !== 'object') return { ok: false, errors: ['call is not an object'] };
+  const issueKey = typeof raw.issueKey === 'string' ? raw.issueKey.trim().toUpperCase() : '';
+  if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(issueKey)) errors.push('issueKey is not a Jira issue key');
+  const priority = typeof raw.priority === 'string' ? LEVELS.find((l) => l.toLowerCase() === raw.priority.trim().toLowerCase()) : undefined;
+  if (!priority) errors.push(`priority must be one of ${LEVELS.join(', ')}`);
+  let duplicateOf = raw.duplicateOf ?? null;
+  if (duplicateOf === '' || duplicateOf === 'null' || duplicateOf === 'none') duplicateOf = null;
+  if (duplicateOf !== null) {
+    duplicateOf = String(duplicateOf).trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(duplicateOf)) errors.push('duplicateOf must be an issue key or null');
+    if (duplicateOf === issueKey) errors.push('an issue cannot duplicate itself');
+  }
+  const confidence = Number(raw.confidence);
+  if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) errors.push('confidence must be a number from 0 to 1');
+  const evidenceIds = Array.isArray(raw.evidenceIds) ? raw.evidenceIds.map(String).filter((e) => /^E[1-9]\d*$/.test(e)) : [];
+  const reason = typeof raw.reason === 'string' ? raw.reason.trim().slice(0, 280) : '';
+  if (!reason) errors.push('reason is required (max 280 characters)');
+  return { ok: errors.length === 0, errors, call: { issueKey, priority, duplicateOf, confidence, evidenceIds, reason } };
+}
+
+/** Issue must be open and in the project the action was asked about. */
+export function checkIssue(issue, projectKey) {
+  if (!issue) return { ok: false, reason: 'issue not found' };
+  if (issue.projectKey !== projectKey) return { ok: false, reason: `issue is not in project ${projectKey}` };
+  if (issue.statusCategory === 'done') return { ok: false, reason: 'issue is already closed' };
+  return { ok: true };
+}
+
+/** Priority change: never lower a priority a human set. */
+export function checkPriority({ current, proposed, setByHuman }) {
+  if (!current || current === proposed) return { ok: true, change: current !== proposed };
+  if (setByHuman && rank(proposed) < rank(current)) {
+    return { ok: false, reason: `a person set ${current}; Tally never lowers a human's priority` };
+  }
+  return { ok: true, change: true };
+}
+
+/** Duplicate target: exists, same project, older, does not point back. */
+export function checkDuplicate({ issue, target }) {
+  if (!target) return { ok: false, reason: 'duplicate target not found' };
+  if (target.projectKey !== issue.projectKey) return { ok: false, reason: 'duplicate target is in another project' };
+  if (!(new Date(target.created) < new Date(issue.created))) return { ok: false, reason: 'duplicate target is not older than this issue' };
+  if (target.duplicateOf && target.duplicateOf === issue.key) return { ok: false, reason: 'duplicate target already points back at this issue' };
+  return { ok: true };
+}
+
+/** What to do with a valid duplicate call: resolve as Duplicate, or only link "relates to" when unsure. */
+export function duplicateAction(confidence) {
+  return confidence < RELATE_BELOW ? 'relate' : 'resolve';
+}
+
+/** Undo plan: every change stores previous values; undo restores exactly those. */
+export function undoPlan(applied) {
+  const steps = [];
+  if (applied.priority) steps.push({ field: 'priority', to: applied.priority.from });
+  if (applied.duplicate) {
+    steps.push({ field: 'link', remove: applied.duplicate.linkId || null, target: applied.duplicate.target });
+    if (applied.duplicate.action === 'resolve') steps.push({ field: 'status', to: applied.duplicate.fromStatus, resolution: applied.duplicate.fromResolution ?? null });
+  }
+  return steps;
+}
