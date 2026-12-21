@@ -1,0 +1,10 @@
+INFO    2026-12-21T01:14:07.424Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-470: terms=["application","consumer","complete","offset","member","future","async","fetch"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=96 returned=5
+INFO    2026-12-21T01:14:07.770Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-472: terms=["timestamped","metered","ignore","value","store","cache","query","skip"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=76 returned=5
+INFO    2026-12-21T01:14:08.367Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-474: terms=["implement","streams","expose","mapped","stream","global","ktable","joins"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=95 returned=5
+INFO    2026-12-21T01:14:08.948Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-476: terms=["security","logging","context","adjust","more"] jqlHits=88 jqlOlder=88 fallbackAdded=0 ranked=88 returned=5
+INFO    2026-12-21T01:14:09.382Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-477: terms=["configuration","validation","connector","version","plugin","tests"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=80 returned=5
+INFO    2026-12-21T01:14:09.802Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-478: terms=["restriction","streams","relax","value","joins","null"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=98 returned=5
+INFO    2026-12-21T01:14:10.104Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-479: terms=["string","bytes","unit","test"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=88 returned=5
+INFO    2026-12-21T01:14:10.408Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-481: terms=["collections","assignor","receives","streams","mutable","nested","group","task"] jqlHits=100 jqlOlder=98 fallbackAdded=0 ranked=96 returned=5
+INFO    2026-12-21T01:14:10.801Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-483: terms=["docker","images","java"] jqlHits=42 jqlOlder=42 fallbackAdded=0 ranked=40 returned=5
+INFO    2026-12-21T01:14:11.202Z b1da0a3e-701d-439e-9baf-75098d2deb1a evidence TAL-485: terms=["streams","crashed","thread","global","client","task","only"] jqlHits=100 jqlOlder=98 fallbackAdded=0 ranked=95 returned=5
