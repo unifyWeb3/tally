@@ -8,20 +8,32 @@ export const HISTORY_LABEL = 'tally-history';
 
 const q = (s) => `"${String(s).replace(/["\\]/g, ' ')}"`;
 
-const MIN_CANDIDATES = 5;
+/**
+ * Is `h` earlier than `issue`? Full timestamps when both have them. Sample issues carry only the
+ * original report date, so on the same day the Jira creation order breaks the tie (history issues
+ * are created before test issues, so a same-day duplicate target counts as earlier).
+ */
+export function isEarlier(h, issue) {
+  if (h.key === issue.key) return false;
+  const a = String(h.created || ''), b = String(issue.created || '');
+  const dateOnly = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x);
+  if (dateOnly(a) || dateOnly(b)) {
+    if (a.slice(0, 10) !== b.slice(0, 10)) return a.slice(0, 10) < b.slice(0, 10);
+    return new Date(h.jiraCreated) < new Date(issue.jiraCreated);
+  }
+  return new Date(a) < new Date(b);
+}
 
 /**
- * Earlier issues similar to `issue`, as E1-E5. Step 1: Jira text search on summary terms.
- * Step 2, when that gives fewer than 5 earlier issues (index lag after bulk create, odd terms,
- * or few earlier issues): list the earlier issues in scope without a text filter. Both are ranked
- * by the same in-app similarity, so evidence is empty only when no earlier issue shares a word.
- * "Earlier" uses the original report date for sample issues, so no evidence comes from the future.
+ * Earlier issues similar to `issue`, as E1-E5. Every earlier issue in scope is listed (once per
+ * batch) and merged with Jira text-search hits; the merged pool is ranked by in-app similarity.
+ * Evidence is empty only when no earlier issue shares a word.
  */
 export async function evidenceFor(projectKey, issue, sampleMode, cache = {}) {
   const scope = sampleMode
     ? `labels = ${HISTORY_LABEL}`
-    : `key != ${q(issue.key)} AND created < ${q(issue.jiraCreated.slice(0, 10))} AND (labels is EMPTY OR labels not in (${SAMPLE_LABEL}))`;
-  const isOlder = (h) => h.key !== issue.key && new Date(h.created) < new Date(issue.created);
+    : `(labels is EMPTY OR labels not in (${SAMPLE_LABEL}))`;
+  const isOlder = (h) => isEarlier(h, issue);
   const terms = searchTerms(issue.summary);
   let jqlHits = [];
   let jqlError = null;
@@ -30,23 +42,15 @@ export async function evidenceFor(projectKey, issue, sampleMode, cache = {}) {
       jqlHits = await jira.search(`project = ${q(projectKey)} AND ${scope} AND (${terms.map((t) => `text ~ ${q(t)}`).join(' OR ')}) ORDER BY created DESC`, { max: 100 });
     } catch (e) { jqlError = e.message.slice(0, 120); }
   }
-  let pool = jqlHits.filter(isOlder);
-  const fromJql = pool.length;
-  let fallback = 0;
-  if (fromJql < MIN_CANDIDATES) {
-    // In sample mode the scope is the same for every issue in the batch: fetch it once.
-    const all = sampleMode && cache.history
-      ? cache.history
-      : await jira.search(`project = ${q(projectKey)} AND ${scope} ORDER BY created DESC`, { max: 300 });
-    if (sampleMode) cache.history = all;
-    const seen = new Set(pool.map((h) => h.key));
-    const extra = all.filter((h) => isOlder(h) && !seen.has(h.key));
-    fallback = extra.length;
-    pool = pool.concat(extra);
-  }
-  const ranked = rankBySimilarity(issue, pool);
+  // The scope listing is the same for every issue in the batch: fetch it once, filter per issue.
+  if (!cache.scopeAll) cache.scopeAll = await jira.search(`project = ${q(projectKey)} AND ${scope} ORDER BY created DESC`, { max: 300 });
+  const pool = new Map();
+  for (const h of jqlHits) if (isOlder(h)) pool.set(h.key, h);
+  const fromJql = pool.size;
+  for (const h of cache.scopeAll) if (isOlder(h) && !pool.has(h.key)) pool.set(h.key, h);
+  const ranked = rankBySimilarity(issue, [...pool.values()]);
   const evidence = toEvidence(ranked);
-  console.log(`evidence ${issue.key}: terms=${JSON.stringify(terms)} jqlHits=${jqlHits.length} jqlOlder=${fromJql} fallbackAdded=${fallback} ranked=${ranked.length} returned=${evidence.length}${jqlError ? ` jqlError=${jqlError}` : ''}`);
+  console.log(`evidence ${issue.key}: terms=${JSON.stringify(terms)} jqlHits=${jqlHits.length} jqlOlder=${fromJql} listedAdded=${pool.size - fromJql} ranked=${ranked.length} returned=${evidence.length}${jqlError ? ` jqlError=${jqlError}` : ''}`);
   return evidence;
 }
 

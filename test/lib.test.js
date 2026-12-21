@@ -302,5 +302,16 @@ test('record splits by agent version; unversioned calls are v1 and do not count 
   assert.equal(rec.scores.agent.n, 1);
   assert.ok(rec.recent.some((r) => r.version === 1) && rec.recent.some((r) => r.version === 2));
   assert.match(recordText(rec, 'TAL'), /Earlier version v1 \(3 calls/);
-  assert.equal(AGENT_VERSION, 2);
+  assert.equal(AGENT_VERSION, 3);
+});
+
+import { isEarlier } from '../src/lib/batch.js';
+test('isEarlier: different dates, same-day tie by Jira creation order, full timestamps', () => {
+  const t = { key: 'T', created: '2026-08-14', jiraCreated: '2026-12-21T00:40:00.000+0000' };
+  assert.equal(isEarlier({ key: 'H', created: '2026-08-13', jiraCreated: '2026-12-21T00:39:00.000+0000' }, t), true);
+  assert.equal(isEarlier({ key: 'H', created: '2026-08-14', jiraCreated: '2026-12-21T00:39:00.000+0000' }, t), true);
+  assert.equal(isEarlier({ key: 'H', created: '2026-08-14', jiraCreated: '2026-12-21T00:41:00.000+0000' }, t), false);
+  assert.equal(isEarlier({ key: 'H', created: '2026-08-15', jiraCreated: '2026-12-21T00:39:00.000+0000' }, t), false);
+  assert.equal(isEarlier({ key: 'T', created: '2026-08-01' }, t), false);
+  assert.equal(isEarlier({ key: 'L', created: '2026-12-20T10:00:00.000+0000' }, { key: 'M', created: '2026-12-20T11:00:00.000+0000' }), true);
 });
