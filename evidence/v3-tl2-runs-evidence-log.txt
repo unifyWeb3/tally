@@ -1,0 +1,93 @@
+# forge logs -e development, TL2 v3 runs 1-6 (TL2-213..272), pulled 2026-12-21T09:4xZ
+# get-batch evidence lines: one per issue, 5 evidence items each. submit-calls results are in the sealed KVS record, not in logs.
+# Load: history TL2-1..212, test TL2-213..272 (single load).
+INFO    2026-12-21T09:02:24.259Z 4ee74408-5732-40f8-840c-5db626f1001c permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:02:43.106Z 90b2c5be-9fc0-49d5-a1c8-6fbc5b0f52b9 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:03:06.617Z 44eeaf0e-0710-43d0-bc62-a0767d27ed2b permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:03:26.434Z ffc819ff-44ab-411a-b169-5ee053384cd4 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:03:51.345Z e1611e84-0657-4e32-8c97-5c4929f94bab permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:04:11.622Z 36b6e0f5-23fa-4b67-8cae-37970a2d533c permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:04:31.431Z c96f595d-aab9-4e3b-bbd3-9b6928e24737 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:04:41.875Z e7bc3c60-8014-42dd-8130-75d24ff603d8 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:11:13.858Z 7ade5470-372a-42f7-9d19-00cdc8ded37a permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:18:48.236Z 58bfee6c-628a-43a4-8044-21194fc9670e permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:20:23.206Z af6ed8fc-d249-4536-bb54-3873debbd4fb permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:21:28.072Z 8b4255a7-6176-4a90-b1fa-6874c3e8e015 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:22:12.878Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:22:16.197Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-213: terms=["implement","processor","context","fixed","mock","key"] jqlHits=100 jqlOlder=0 listedAdded=7 ranked=7 returned=5
+INFO    2026-12-21T09:22:16.557Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-214: terms=["unified","storage","module","move","test","log"] jqlHits=90 jqlOlder=5 listedAdded=3 ranked=7 returned=5
+INFO    2026-12-21T09:22:16.838Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-215: terms=["actions","scanner","docker","image","git","hub","job","cve"] jqlHits=7 jqlOlder=1 listedAdded=7 ranked=5 returned=5
+INFO    2026-12-21T09:22:17.139Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-216: terms=["kstream","ktable","global","allow","topic","same"] jqlHits=61 jqlOlder=1 listedAdded=7 ranked=7 returned=5
+INFO    2026-12-21T09:22:17.441Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-217: terms=["partitioner","streams","headers","pass"] jqlHits=100 jqlOlder=4 listedAdded=5 ranked=7 returned=5
+INFO    2026-12-21T09:22:17.694Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-218: terms=["log4j","core","cve"] jqlHits=20 jqlOlder=1 listedAdded=8 ranked=7 returned=5
+INFO    2026-12-21T09:22:17.938Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-219: terms=["log4j","cve","api"] jqlHits=21 jqlOlder=2 listedAdded=7 ranked=5 returned=5
+INFO    2026-12-21T09:22:18.221Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-220: terms=["duplicates","produces","streams","eos"] jqlHits=98 jqlOlder=5 listedAdded=4 ranked=8 returned=5
+INFO    2026-12-21T09:22:18.638Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-221: terms=["helper","server","module","scala","move","auth"] jqlHits=44 jqlOlder=12 listedAdded=46 ranked=47 returned=5
+INFO    2026-12-21T09:22:19.017Z 4b7a75ca-37a2-4090-98c8-85cc8ec99671 evidence TL2-222: terms=["transactional","reopen","status","marker","rocks","store","eos"] jqlHits=40 jqlOlder=40 listedAdded=169 ranked=170 returned=5
+INFO    2026-12-21T09:23:09.777Z 87a4d61e-27c4-4de1-9c30-9d074dab94e8 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:23:35.862Z 62e4d9af-7365-4c2e-9308-81add8daefec permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:23:48.445Z 850a3d0b-794e-4f55-8187-a4b11caecda0 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:23:51.075Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-223: terms=["application","consumer","complete","offset","member","future","async","fetch"] jqlHits=69 jqlOlder=69 listedAdded=140 ranked=125 returned=5
+INFO    2026-12-21T09:23:51.440Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-224: terms=["timestamped","metered","ignore","value","store","cache","query","skip"] jqlHits=68 jqlOlder=68 listedAdded=141 ranked=88 returned=5
+INFO    2026-12-21T09:23:51.899Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-225: terms=["implement","streams","expose","mapped","stream","global","ktable","joins"] jqlHits=100 jqlOlder=100 listedAdded=109 ranked=183 returned=5
+INFO    2026-12-21T09:23:52.318Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-226: terms=["security","logging","context","adjust","more"] jqlHits=44 jqlOlder=44 listedAdded=166 ranked=193 returned=5
+INFO    2026-12-21T09:23:53.022Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-227: terms=["configuration","validation","connector","version","plugin","tests"] jqlHits=83 jqlOlder=83 listedAdded=127 ranked=172 returned=5
+INFO    2026-12-21T09:23:53.480Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-228: terms=["restriction","streams","relax","value","joins","null"] jqlHits=99 jqlOlder=99 listedAdded=111 ranked=167 returned=5
+INFO    2026-12-21T09:23:53.818Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-229: terms=["string","bytes","unit","test"] jqlHits=56 jqlOlder=56 listedAdded=154 ranked=174 returned=5
+INFO    2026-12-21T09:23:54.219Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-230: terms=["collections","assignor","receives","streams","mutable","nested","group","task"] jqlHits=100 jqlOlder=99 listedAdded=112 ranked=208 returned=5
+INFO    2026-12-21T09:23:54.522Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-231: terms=["docker","images","java"] jqlHits=21 jqlOlder=21 listedAdded=190 ranked=174 returned=5
+INFO    2026-12-21T09:23:54.902Z 850a3d0b-794e-4f55-8187-a4b11caecda0 evidence TL2-232: terms=["streams","crashed","thread","global","client","task","only"] jqlHits=100 jqlOlder=99 listedAdded=112 ranked=201 returned=5
+INFO    2026-12-21T09:25:16.761Z da341d43-df2a-4227-8644-855cb12f1550 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:25:38.170Z 82a227f3-2dbb-44e3-a6f7-4d8fdc69832a permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:25:48.348Z b50b6149-276a-4991-99b3-ce69d8588f57 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:25:51.137Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-233: terms=["conflict","connect","javadoc","system","plugin","tests","fail","load"] jqlHits=92 jqlOlder=92 listedAdded=119 ranked=176 returned=5
+INFO    2026-12-21T09:25:51.520Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-234: terms=["converter","simple","header","infers","string","number","starts","digit"] jqlHits=40 jqlOlder=40 listedAdded=171 ranked=182 returned=5
+INFO    2026-12-21T09:25:52.038Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-235: terms=["changes","revert","public","api","kip"] jqlHits=100 jqlOlder=99 listedAdded=112 ranked=192 returned=5
+INFO    2026-12-21T09:25:52.961Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-236: terms=["purgatories","transitions","unattached","resigned","client","append","leader","clear"] jqlHits=59 jqlOlder=59 listedAdded=152 ranked=99 returned=5
+INFO    2026-12-21T09:25:53.378Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-237: terms=["connection","instance","initial","client","only","send","each","rpc"] jqlHits=100 jqlOlder=100 listedAdded=111 ranked=184 returned=5
+INFO    2026-12-21T09:25:53.696Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-238: terms=["java","lz4","cve"] jqlHits=23 jqlOlder=23 listedAdded=189 ranked=129 returned=5
+INFO    2026-12-21T09:25:54.018Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-239: terms=["bump","lz4"] jqlHits=9 jqlOlder=9 listedAdded=203 ranked=153 returned=5
+INFO    2026-12-21T09:25:54.396Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-240: terms=["htmltest","replace","runner"] jqlHits=11 jqlOlder=11 listedAdded=201 ranked=163 returned=5
+INFO    2026-12-21T09:25:54.720Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-241: terms=["internals","hamcrest","streams","package","remove","org"] jqlHits=100 jqlOlder=100 listedAdded=112 ranked=188 returned=5
+INFO    2026-12-21T09:25:55.036Z b50b6149-276a-4991-99b3-ce69d8588f57 evidence TL2-242: terms=["log4j","cve","api"] jqlHits=21 jqlOlder=21 listedAdded=191 ranked=170 returned=5
+INFO    2026-12-21T09:26:17.959Z 75a97f3f-3d40-4f0f-8f1a-b5124cbe59ab permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:26:37.971Z 8c340d33-224c-412f-a57a-aaca9e5a3147 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:26:52.998Z 0a91e703-4449-47ce-b985-66ae4eb90454 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:26:56.278Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-243: terms=["internals","hamcrest","streams","metrics","package","remove","state","org"] jqlHits=100 jqlOlder=100 listedAdded=112 ranked=187 returned=5
+INFO    2026-12-21T09:26:56.754Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-244: terms=["partitions","request","config","kraft","limit","max","per"] jqlHits=82 jqlOlder=82 listedAdded=130 ranked=208 returned=5
+INFO    2026-12-21T09:26:57.096Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-245: terms=["notification","keeper","config","znodes","kraft","write","clean","dual"] jqlHits=55 jqlOlder=55 listedAdded=157 ranked=130 returned=5
+INFO    2026-12-21T09:26:57.494Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-246: terms=["corruption","potential","restart","broker","clean","data"] jqlHits=65 jqlOlder=65 listedAdded=147 ranked=160 returned=5
+INFO    2026-12-21T09:26:57.797Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-247: terms=["dependency","runtime","compile","kotlinc","server","rather","upsets","marks"] jqlHits=35 jqlOlder=35 listedAdded=177 ranked=196 returned=5
+INFO    2026-12-21T09:26:58.237Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-248: terms=["migration","directory","missing","broker","during","crash","kraft","topic"] jqlHits=84 jqlOlder=84 listedAdded=128 ranked=165 returned=5
+INFO    2026-12-21T09:26:58.596Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-249: terms=["clients","address","please","update","jar","cve"] jqlHits=69 jqlOlder=69 listedAdded=143 ranked=180 returned=5
+INFO    2026-12-21T09:26:58.974Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-250: terms=["corrupted","global","store","start","wipe"] jqlHits=47 jqlOlder=47 listedAdded=165 ranked=152 returned=5
+INFO    2026-12-21T09:26:59.298Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-251: terms=["streams","ready","kip"] jqlHits=80 jqlOlder=80 listedAdded=132 ranked=175 returned=5
+INFO    2026-12-21T09:26:59.695Z 0a91e703-4449-47ce-b985-66ae4eb90454 evidence TL2-252: terms=["validation","reusable","extract","helpers","record","share","group","logic"] jqlHits=91 jqlOlder=91 listedAdded=121 ranked=170 returned=5
+INFO    2026-12-21T09:27:17.688Z 3d772eef-1f0b-434e-bd63-2313b7b8b999 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:27:37.253Z 0c5c4bd9-49f2-4f9f-86bb-b86918b9d628 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:27:53.328Z c0a5754e-b7e1-451e-a6af-2a63532229f6 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:27:56.915Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-253: terms=["exceeding","produced","records","linger","batch","wait","even","size"] jqlHits=69 jqlOlder=69 listedAdded=143 ranked=138 returned=5
+INFO    2026-12-21T09:27:57.298Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-254: terms=["permanent","deadlock","shutdown","streams","updater","pending","thread","causes"] jqlHits=100 jqlOlder=100 listedAdded=112 ranked=184 returned=5
+INFO    2026-12-21T09:27:57.695Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-255: terms=["shutdown","streams","pending","unclean","handle","tasks","init","task"] jqlHits=100 jqlOlder=100 listedAdded=112 ranked=179 returned=5
+INFO    2026-12-21T09:27:58.094Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-256: terms=["timestamp","allocate","value","about","care","don","key","all"] jqlHits=72 jqlOlder=72 listedAdded=140 ranked=147 returned=5
+INFO    2026-12-21T09:27:58.477Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-257: terms=["providers","exception","throwing","ensure","config","closed","all","get"] jqlHits=86 jqlOlder=86 listedAdded=126 ranked=195 returned=5
+INFO    2026-12-21T09:27:58.854Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-258: terms=["jackson","version","bump"] jqlHits=23 jqlOlder=23 listedAdded=189 ranked=152 returned=5
+INFO    2026-12-21T09:27:59.155Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-259: terms=["validation","consumer","creation","soften","group"] jqlHits=78 jqlOlder=78 listedAdded=134 ranked=174 returned=5
+INFO    2026-12-21T09:27:59.496Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-260: terms=["describing","upgrade","general","version","guide","more","path"] jqlHits=69 jqlOlder=69 listedAdded=143 ranked=190 returned=5
+INFO    2026-12-21T09:27:59.779Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-261: terms=["update","jetty"] jqlHits=32 jqlOlder=32 listedAdded=180 ranked=178 returned=5
+INFO    2026-12-21T09:28:00.082Z c0a5754e-b7e1-451e-a6af-2a63532229f6 evidence TL2-262: terms=["refactor","abstract","process","config","roles"] jqlHits=45 jqlOlder=45 listedAdded=167 ranked=165 returned=5
+INFO    2026-12-21T09:28:43.521Z 33b8284e-cf06-4396-b6eb-a21efa7ebf11 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:29:33.643Z 5fedb27c-1eb7-48ff-bba1-24ab7ae73c41 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:31:01.210Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:31:05.233Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-263: terms=["changelog","produced","consumed","instead","source","offset","writes","topic"] jqlHits=91 jqlOlder=91 listedAdded=121 ranked=207 returned=5
+INFO    2026-12-21T09:31:05.596Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-264: terms=["changelogs","retention","streams","upgrade","deleted","restore","window","flaky"] jqlHits=97 jqlOlder=97 listedAdded=115 ranked=173 returned=5
+INFO    2026-12-21T09:31:05.975Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-265: terms=["checksum","release","process","remove","files","md5","sha","our"] jqlHits=100 jqlOlder=100 listedAdded=112 ranked=179 returned=5
+INFO    2026-12-21T09:31:06.333Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-266: terms=["coordinator","cancelled","executor","release","memory","tasks","held","impl"] jqlHits=100 jqlOlder=100 listedAdded=112 ranked=189 returned=5
+INFO    2026-12-21T09:31:06.673Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-267: terms=["schemaful","excluded","replace","missing","sources","records","rename","field"] jqlHits=64 jqlOlder=64 listedAdded=148 ranked=189 returned=5
+INFO    2026-12-21T09:31:07.016Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-268: terms=["leverage","command","service","create","topic","test"] jqlHits=73 jqlOlder=73 listedAdded=139 ranked=185 returned=5
+INFO    2026-12-21T09:31:07.334Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-269: terms=["asynchronous","consumer","callback","offsets","passes","offset","commit","async"] jqlHits=61 jqlOlder=61 listedAdded=151 ranked=143 returned=5
+INFO    2026-12-21T09:31:07.659Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-270: terms=["information","metadata","request","kraft","cache","image","per"] jqlHits=61 jqlOlder=61 listedAdded=151 ranked=181 returned=5
+INFO    2026-12-21T09:31:08.034Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-271: terms=["replication","partitions","partition","increase","follows","longer","factor","kraft"] jqlHits=56 jqlOlder=56 listedAdded=156 ranked=193 returned=5
+INFO    2026-12-21T09:31:08.432Z 8da97ead-96a1-46ad-b8fa-9209d9a10670 evidence TL2-272: terms=["variants","missing","header","stream","aware","store","outer","joins"] jqlHits=92 jqlOlder=92 listedAdded=120 ranked=108 returned=5
+INFO    2026-12-21T09:34:06.025Z e84ed16f-7180-4b32-a211-4866a003039b permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+INFO    2026-12-21T09:36:09.861Z 2dd1b8f0-ee22-467f-8989-ea232b59954c permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
