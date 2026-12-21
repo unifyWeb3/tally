@@ -2,10 +2,11 @@
 import { verify } from './chain.js';
 import { scoreAll } from './score.js';
 import { decide, AUTONOMY } from './autonomy.js';
+import { AGENT_VERSION, VERSION_NOTES, versionOf } from './version.js';
 
 const pct = (x) => (x === null || x === undefined ? 'n/a' : `${Math.round(x * 100)}%`);
 
-export function buildRecord(records, { force = {}, config = AUTONOMY } = {}) {
+export function buildRecord(records, { force = {}, config = AUTONOMY, current = AGENT_VERSION } = {}) {
   const chain = verify(records);
   const calls = new Map();
   for (const r of records) {
@@ -25,7 +26,7 @@ export function buildRecord(records, { force = {}, config = AUTONOMY } = {}) {
   for (const c of calls.values()) {
     const callPred = { priority: c.call.priority, duplicateOf: c.call.duplicateOf || null };
     if (c.call.mode === 'sample' && c.reveal) {
-      const it = { call: callPred, baselines: c.call.baselines, truth: c.reveal.truth, confidence: c.call.confidence, seq: c.call.seq };
+      const it = { call: callPred, baselines: c.call.baselines, truth: c.reveal.truth, confidence: c.call.confidence, seq: c.call.seq, version: versionOf(c.call) };
       sampleItems.push(it);
       recentItems.push(it);
     } else if (c.call.mode === 'live') {
@@ -41,8 +42,16 @@ export function buildRecord(records, { force = {}, config = AUTONOMY } = {}) {
       }
     }
   }
-  const scores = scoreAll(sampleItems);
-  const fieldRecent = (f) => recentItems.filter((it) => !it.field || it.field === f).sort((a, b) => a.seq - b.seq);
+  // Headline scores and autonomy use the current agent version only: an earlier version's calls
+  // stay sealed and visible per version (below), but they describe a different agent.
+  const currentItems = sampleItems.filter((it) => it.version === current);
+  const scores = scoreAll(currentItems);
+  const versionList = [...new Set([...sampleItems.map((it) => it.version), current])].sort((a, b) => b - a);
+  const versions = versionList.map((v) => {
+    const items = sampleItems.filter((it) => it.version === v);
+    return { version: v, current: v === current, note: VERSION_NOTES[v] || '', scored: items.length, scores: scoreAll(items) };
+  });
+  const fieldRecent = (f) => recentItems.filter((it) => (!it.field || it.field === f) && (it.version === undefined || it.version === current)).sort((a, b) => a.seq - b.seq);
   // A broken chain freezes autonomy: nothing acts on its own until the record verifies again.
   const autonomy = {
     priority: decide('priority', scores, sampleItems, { forced: !!force.priority || !chain.ok, config, recentItems: fieldRecent('priority') }),
@@ -52,15 +61,15 @@ export function buildRecord(records, { force = {}, config = AUTONOMY } = {}) {
 
   const recent = [...calls.values()].slice(-15).reverse().map((c) => ({
     callId: c.call.callId, seq: c.call.seq, issueKey: c.call.issueKey, mode: c.call.mode,
-    priority: c.call.priority, duplicateOf: c.call.duplicateOf, confidence: c.call.confidence,
+    priority: c.call.priority, duplicateOf: c.call.duplicateOf, confidence: c.call.confidence, version: versionOf(c.call),
     did: c.actions.map((a) => `${a.field}: ${a.did}`).join(', ') || 'sealed',
     truth: c.reveal?.truth || null, sourceKey: c.reveal?.sourceKey || null, hash: c.call.hash,
     events: c.events.map((e) => e.kind === 'outcome' ? e.result : e.kind),
   }));
 
   return {
-    chain, scores, autonomy, live, recent, config,
-    counts: { calls: calls.size, sampleScored: sampleItems.length, records: records.length },
+    chain, scores, autonomy, live, recent, config, versions, currentVersion: current,
+    counts: { calls: calls.size, sampleScored: currentItems.length, sampleScoredAll: sampleItems.length, records: records.length },
   };
 }
 
@@ -88,12 +97,12 @@ export function losses(scores) {
 
 /** Plain-text record for the agent to quote. */
 export function recordText(rec, projectKey) {
-  const { scores: s, autonomy: au, chain, counts, live } = rec;
+  const { scores: s, autonomy: au, chain, counts, live, versions = [], currentVersion } = rec;
   const a = s.agent;
   if (!counts.calls) return `Tally has no sealed calls in ${projectKey} yet. Nothing has earned autonomy: both fields ask first.`;
   const status = (d) => (d.mode === 'auto' ? 'EARNED: acts on its own' : `KEPT BACK: asks first${d.reasons.length ? ` (${d.reasons.join('; ')})` : ''}`);
   const lines = [
-    `Tally record for ${projectKey}: ${counts.sampleScored} sample calls scored against the Apache Kafka maintainers' real decisions; ${counts.calls} calls sealed in total.`,
+    `Tally record for ${projectKey}, agent v${currentVersion}: ${counts.sampleScored} sample calls scored against the Apache Kafka maintainers' real decisions (${counts.sampleScoredAll} across all versions; ${counts.calls} calls sealed in total). Scores and autonomy below are for v${currentVersion} only.`,
     `Record chain: ${chain.ok ? `intact, ${chain.length} records` : `BROKEN at seq ${chain.brokenAt} (${chain.reason})`}.`,
     '',
     `Priority, urgent catch (real priority Highest or High): Tally caught ${a.priority.urgentHit} of ${a.priority.urgentTruth} (recall ${pct(a.priority.urgentRecall)}), precision ${pct(a.priority.urgentPrecision)} (${a.priority.urgentHit} of ${a.priority.urgentCalled} urgent calls right).`,
@@ -105,6 +114,10 @@ export function recordText(rec, projectKey) {
     `  text match: found ${s.text.duplicates.found} of ${s.text.duplicates.truth}, precision ${pct(s.text.duplicates.precision)}. never-duplicate finds none.`,
     `  Duplicates: ${status(au.duplicates)}.`,
   ];
+  for (const v of versions.filter((x) => !x.current && x.scored)) {
+    const p = v.scores.agent;
+    lines.push('', `Earlier version v${v.version} (${v.scored} calls, still sealed): priority exact ${pct(p.priority.exact)} (always-Medium ${pct(v.scores.mode.priority.exact)}, text match ${pct(v.scores.text.priority.exact)}); duplicates found ${p.duplicates.found} of ${p.duplicates.truth}. ${v.note}`);
+  }
   const l = losses(s);
   lines.push('', l.length ? `Where Tally does not beat a baseline: ${l.join('; ')}.` : 'Tally beats both baselines on every metric so far.');
   if (live.calls) lines.push(`Live issues: ${live.calls} calls; accepted ${live.accepted}, rejected ${live.rejected}, kept ${live.kept}, reverted ${live.reverted}, waiting ${live.pending}.`);

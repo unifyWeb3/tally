@@ -56,3 +56,53 @@ export function modePriority(priorities, fallback = 'Medium') {
   for (const [p, c] of counts) if (c > n) { best = p; n = c; }
   return best;
 }
+
+/** Word tokens for similarity: dotted and camel names split into parts, stop words and numbers dropped. */
+export function tokens(text) {
+  return String(text || '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !STOP.has(w) && !/^\d+$/.test(w));
+}
+
+/** JQL text terms from the summary: up to `max` distinct tokens, longest first. */
+export function searchTerms(summary, max = 8) {
+  return [...new Set(tokens(summary))].sort((a, b) => b.length - a.length).slice(0, max);
+}
+
+/**
+ * Rank candidates by text similarity to `issue`: shared terms weighted by rarity across the
+ * candidate pool (IDF), summary matches counting double, normalised by candidate length.
+ * Returns [{ ...candidate, similarity }] best first. Pure and deterministic (ties: newer first, then key).
+ */
+export function rankBySimilarity(issue, candidates) {
+  const qs = new Set(tokens(issue.summary));
+  const qd = new Set(tokens(String(issue.description || '').slice(0, 600)));
+  const docs = candidates.map((c) => ({ c, s: new Set(tokens(c.summary)), d: new Set(tokens(String(c.description || '').slice(0, 600))) }));
+  const df = new Map();
+  for (const { s, d } of docs) for (const t of new Set([...s, ...d])) df.set(t, (df.get(t) || 0) + 1);
+  const N = docs.length || 1;
+  const idf = (t) => Math.log(1 + N / (df.get(t) || 1));
+  const scored = docs.map(({ c, s, d }) => {
+    let score = 0;
+    for (const t of new Set([...qs, ...qd])) {
+      const inS = s.has(t), inD = d.has(t);
+      if (!inS && !inD) continue;
+      const w = (qs.has(t) ? 2 : 1) * (inS ? 2 : 1);
+      score += idf(t) * w;
+    }
+    return { ...c, similarity: Math.round((score / Math.sqrt(4 + s.size + d.size / 4)) * 1000) / 1000 };
+  });
+  return scored
+    .filter((x) => x.similarity > 0)
+    .sort((a, b) => b.similarity - a.similarity || String(b.created).localeCompare(String(a.created)) || String(a.key).localeCompare(String(b.key)));
+}
+
+/** Priority base rates of earlier issues: [{ priority, n, share }] most common first. */
+export function baseRates(priorities) {
+  const counts = new Map();
+  let total = 0;
+  for (const p of priorities) if (p) { counts.set(p, (counts.get(p) || 0) + 1); total += 1; }
+  return [...counts].map(([priority, n]) => ({ priority, n, share: Math.round((n / total) * 100) / 100 })).sort((a, b) => b.n - a.n);
+}

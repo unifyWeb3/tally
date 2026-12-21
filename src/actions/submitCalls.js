@@ -11,6 +11,7 @@ import { append, readChain, getSample, getSettings, getEvidenceSnapshot, getIssu
 import { buildRecord } from '../lib/record.js';
 import { applyField } from '../lib/apply.js';
 import { revealFor } from '../reveal.js';
+import { AGENT_VERSION } from '../lib/version.js';
 
 function parseCalls(callsJson) {
   if (Array.isArray(callsJson)) return callsJson;
@@ -58,7 +59,7 @@ export async function submitCalls(payload, context) {
 
       // 2. SEAL. Nothing below can change this record.
       const sealed = await append(projectKey, {
-        kind: 'call', callId: randomUUID(), mode: snap.mode, issueKey: call.issueKey, sampleId: issue.sampleId || null,
+        kind: 'call', callId: randomUUID(), agentVersion: AGENT_VERSION, mode: snap.mode, issueKey: call.issueKey, sampleId: issue.sampleId || null,
         priority: call.priority, duplicateOf: call.duplicateOf, confidence: call.confidence,
         evidenceIds: call.evidenceIds, evidenceKeys, reason: call.reason, baselines: snap.baselines, by: accountId,
       });

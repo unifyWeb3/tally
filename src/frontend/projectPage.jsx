@@ -27,6 +27,29 @@ function AutonomyLine({ field, label, d, children }) {
   );
 }
 
+function VersionTable({ versions }) {
+  const rows = versions.filter((x) => x.scored > 0 || x.current).map((x) => {
+    const a = x.scores.agent, m = x.scores.mode, t = x.scores.text;
+    const cells = [
+      `v${x.version}${x.current ? ' (current)' : ''}`,
+      `${x.scored}`,
+      x.scored ? `${pct(a.priority.exact)} (always-Medium ${pct(m.priority.exact)}, text match ${pct(t.priority.exact)})` : '–',
+      x.scored ? `${frac(a.priority.urgentHit, a.priority.urgentTruth)} caught, ${pct(a.priority.urgentPrecision)} precise` : '–',
+      x.scored ? `${frac(a.duplicates.found, a.duplicates.truth)} found (text match ${frac(t.duplicates.found, t.duplicates.truth)})` : '–',
+      x.note || '–',
+    ];
+    return { key: `v${x.version}`, cells: cells.map((c, i) => ({ key: `${x.version}-${i}`, content: <Text>{c}</Text> })) };
+  });
+  const head = { cells: ['Version', 'Scored', 'Priority exact', 'Urgent', 'Duplicates', 'What changed'].map((c) => ({ key: c, content: c })) };
+  return (
+    <Stack space="space.050">
+      <Heading size="xsmall">Record by agent version</Heading>
+      <Text size="small">Sealed calls can't be deleted. Each version keeps its own record; only the current version counts toward autonomy.</Text>
+      <DynamicTable head={head} rows={rows} />
+    </Stack>
+  );
+}
+
 function Scoreboard({ s }) {
   const head = { cells: [
     { key: 'who', content: 'Who decides' },
@@ -61,9 +84,10 @@ function Scoreboard({ s }) {
 
 function RecentCalls({ recent }) {
   if (!recent.length) return null;
-  const head = { cells: ['Issue', 'Priority', 'Duplicate of', 'Confidence', 'What Tally did', 'Maintainers decided', 'Sealed hash'].map((c) => ({ key: c, content: c })) };
+  const head = { cells: ['Issue', 'Agent', 'Priority', 'Duplicate of', 'Confidence', 'What Tally did', 'Maintainers decided', 'Sealed hash'].map((c) => ({ key: c, content: c })) };
   const rows = recent.map((r) => ({ key: r.callId, cells: [
     { key: 'i', content: <Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link> },
+    { key: 'v', content: `v${r.version || 1}` },
     { key: 'p', content: r.priority },
     { key: 'd', content: r.duplicateOf || '–' },
     { key: 'c', content: r.confidence.toFixed(2) },
@@ -112,8 +136,10 @@ const App = () => {
   const s = r.scores;
   const a = s.agent;
   const scored = r.counts.sampleScored;
+  const scoredAll = r.counts.sampleScoredAll || scored;
+  const v = r.currentVersion;
   const sampleReady = sample?.done;
-  const left = sampleReady ? Math.max(0, sample.testTotal - scored) : null;
+  const left = sampleReady ? Math.max(0, sample.testTotal - scoredAll) : null;
 
   return (
     <Stack space="space.300">
@@ -133,7 +159,8 @@ const App = () => {
       {/* 10-second answer */}
       {scored > 0 ? (
         <Stack space="space.150">
-          <Heading size="medium">{`Tally triaged ${scored} of ${sample?.testTotal || scored} real Apache Kafka issues.`}</Heading>
+          <Heading size="medium">{`Agent v${v} triaged ${scored} real Apache Kafka issues${scoredAll > scored ? ` (${scoredAll} of ${sample?.testTotal || scoredAll} across all versions)` : ` of ${sample?.testTotal || scored}`}.`}</Heading>
+          {scoredAll > scored && <Text size="small">{`Scores and autonomy below are for agent v${v} only. Earlier versions stay sealed and are shown under "Record by agent version".`}</Text>}
           <AutonomyLine field="priority" label="Priority" d={r.autonomy.priority}>
             <Text><Strong>{`Caught ${frac(a.priority.urgentHit, a.priority.urgentTruth)} urgent issues (${pct(a.priority.urgentRecall)}), ${pct(a.priority.urgentPrecision)} of its urgent calls right.`}</Strong>{' '}Always-Medium catches none; text match caught {frac(s.text.priority.urgentHit, s.text.priority.urgentTruth)}.</Text>
             <Text size="small">{`Exact ${pct(a.priority.exact)} vs always-Medium ${pct(s.mode.priority.exact)}. Within one level ${pct(a.priority.within)}, but always-Medium is already within one level ${pct(s.mode.priority.within)} of the time, so that number proves little.`}</Text>
@@ -144,6 +171,10 @@ const App = () => {
           <Text size="small">{r.chain.ok ? `Every call was sealed before the answer was revealed. Record intact: ${r.chain.length} records.` : 'Record broken: see above.'}</Text>
           {r.losses.length > 0 && <SectionMessage appearance="information" title="Where Tally does not beat a baseline"><Text>{r.losses.join(' · ')}</Text></SectionMessage>}
         </Stack>
+      ) : scoredAll > 0 ? (
+        <SectionMessage appearance="information" title={`Agent v${v} has no scored calls yet`}>
+          <Text>{`${scoredAll} calls from earlier versions are sealed and shown under "Record by agent version". Ask Tally triage in Rovo chat: "Triage the next 10 issues in this project" to start v${v}'s record.`}</Text>
+        </SectionMessage>
       ) : (
         <EmptyState
           header={sampleReady ? 'Sample ready. No calls yet.' : 'No calls yet'}
@@ -172,7 +203,7 @@ const App = () => {
           </Stack>
         </Box>
       )}
-      {sampleReady && !loading && left > 0 && scored > 0 && (
+      {sampleReady && !loading && left > 0 && scoredAll > 0 && (
         <Text>{`${left} sample issues left. Ask Tally triage in Rovo chat: "Triage the next 10 issues in this project".`}</Text>
       )}
 
@@ -193,6 +224,8 @@ const App = () => {
           <Text>{`${r.live.calls} calls · accepted ${r.live.accepted} · rejected ${r.live.rejected} · kept 7 days ${r.live.kept} · reverted ${r.live.reverted} · waiting ${r.live.pending}`}</Text>
         </Stack>
       )}
+
+      {r.versions?.some((x) => x.scored > 0) && <VersionTable versions={r.versions} />}
 
       <RecentCalls recent={r.recent} />
 

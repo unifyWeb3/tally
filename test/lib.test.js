@@ -254,3 +254,53 @@ test('baseline: text match calls a duplicate only with enough shared terms and c
   assert.deepEqual(textMatchBaseline(issue, []), { priority: 'Medium', duplicateOf: null });
   assert.equal(modePriority(['Low', 'Medium', 'Medium', null]), 'Medium');
 });
+
+// ---- v2: evidence ranking, base rates, agent versions ----
+import { rankBySimilarity, baseRates, searchTerms } from '../src/lib/evidence.js';
+import { AGENT_VERSION } from '../src/lib/version.js';
+import { buildRecord, recordText } from '../src/lib/record.js';
+
+test('rankBySimilarity puts the same failure first and drops unrelated issues', () => {
+  const issue = { summary: 'Consumer rebalance hangs after broker restart', description: 'The consumer group never finishes rebalancing.' };
+  const cands = [
+    { key: 'A', summary: 'Docs typo in quickstart', description: 'Fix spelling', created: '2026-01-01' },
+    { key: 'B', summary: 'Rebalance hangs forever when broker restarts', description: 'consumer group stuck', created: '2026-01-02' },
+    { key: 'C', summary: 'Producer metrics missing', description: 'consumer unrelated', created: '2026-01-03' },
+  ];
+  const r = rankBySimilarity(issue, cands);
+  assert.equal(r[0].key, 'B');
+  assert.ok(!r.some((x) => x.key === 'A'));
+});
+
+test('searchTerms splits dotted and camel names into words', () => {
+  const t = searchTerms('InternalTopologyBuilder.validate fails on GlobalKTable');
+  assert.ok(t.includes('topology') && t.includes('validate'));
+});
+
+test('baseRates counts shares, most common first', () => {
+  const r = baseRates(['Medium', 'Medium', 'Low', null, 'High']);
+  assert.deepEqual(r[0], { priority: 'Medium', n: 2, share: 0.5 });
+  assert.equal(r.length, 3);
+});
+
+test('record splits by agent version; unversioned calls are v1 and do not count toward autonomy', () => {
+  const recs = [];
+  const mk = (i, version) => {
+    const call = { kind: 'call', callId: `c${i}`, mode: 'sample', issueKey: `T-${i}`, priority: 'High', duplicateOf: null, confidence: 0.9, baselines: { mode: { priority: 'Medium', duplicateOf: null }, text: { priority: 'Medium', duplicateOf: null } } };
+    if (version) call.agentVersion = version;
+    recs.push(call, { kind: 'reveal', callId: `c${i}`, truth: { priority: 'Medium', duplicateOf: null } });
+  };
+  for (let i = 0; i < 3; i++) mk(i);
+  mk(9, 2);
+  const chained = [];
+  for (const r of recs) chained.push(seal(chained.at(-1) || null, r));
+  const rec = buildRecord(chained, { current: 2 });
+  assert.equal(rec.counts.sampleScored, 1);
+  assert.equal(rec.counts.sampleScoredAll, 4);
+  const v1 = rec.versions.find((v) => v.version === 1);
+  assert.equal(v1.scored, 3);
+  assert.equal(rec.scores.agent.n, 1);
+  assert.ok(rec.recent.some((r) => r.version === 1) && rec.recent.some((r) => r.version === 2));
+  assert.match(recordText(rec, 'TAL'), /Earlier version v1 \(3 calls/);
+  assert.equal(AGENT_VERSION, 2);
+});

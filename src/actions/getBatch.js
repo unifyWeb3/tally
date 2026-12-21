@@ -16,7 +16,8 @@ export async function getBatch(payload, context) {
     return {
       projectKey,
       mode: batch.mode,
-      instructions: 'Decide priority (Highest, High, Medium, Low, Lowest) and duplicateOf (an evidence issue key or null) for EVERY issue, cite evidence ids, then call submit-calls once with all calls.',
+      instructions: 'Decide priority (Highest, High, Medium, Low, Lowest) and duplicateOf (an evidence issue key or null) for EVERY issue, cite evidence ids, then call submit-calls once with all calls. Start from the base rates: most issues here are Medium. Call Highest or High only on a strong signal in the issue text (data loss, security, outage, crash or release blocker with no workaround). Set duplicateOf when an evidence issue describes the same failure. Keep confidence below 0.7 unless an evidence issue directly shows the answer.',
+      baseRates: batch.baseRates,
       issues: batch.issues,
     };
   } catch (e) {
