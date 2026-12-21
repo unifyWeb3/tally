@@ -6,15 +6,15 @@
 
 **One real result:** Tally triaged 60 real Apache Kafka issues (agent v3, space TL2). For **duplicates** it was right on 7 of the 7 it called (100% precision) and found 7 of 15 (47% recall). The text-match baseline managed 57% precision. Duplicates earned the right to act on their own after 30 scored calls. For **priority** it got 48% exactly right, against 52% for "always Medium" and 42% for text match, so priority **still asks first**. Tally reports that loss on its own page.
 
-- **Install link:** TODO (developer console, Distribution)
+- **Install link (Jira):** <INSTALL_LINK>
 - **Demo video (under 3 minutes):** TODO
-- **Auto-applied duplicate on a live issue:** TODO (issue key and link after the demo run)
+- **Acting on its own, live:** after duplicates earned autonomy, Tally linked a new issue, TL2-273, as a duplicate of TL2-5 and closed it, with nobody pressing Accept. It left that issue's priority as a suggestion, because priority hasn't earned autonomy. (TL2-273 is an issue we wrote for the demo. The demo site is private; the log is in `evidence/live-autoapply-TL2-273.txt`.)
 
 ## Try it in 2 minutes
 
-You need a Jira Cloud site with Rovo enabled, and you need to be a site admin.
+You need a Jira Cloud site with Rovo enabled (a developer, demo or paid site), and you need to be a site admin. Tally loads its Apache Kafka sample into a fresh company-managed space that you create, so nothing in your existing spaces changes.
 
-1. Open the install link above, choose your site, and install Tally for Jira.
+1. Open <INSTALL_LINK>, choose your site, and install Tally for Jira.
 2. Create a **company-managed** space, for example with the key `DEMO`.
 3. In the space, select **+** in the tab row and choose **Tally**. The page is at `/jira/software/c/projects/DEMO/apps/...`.
 4. Press **Load real sample** once. It creates 272 real Apache Kafka issues: 212 history issues and 60 to triage. Wait until it says the sample is ready.
