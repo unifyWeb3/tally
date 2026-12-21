@@ -1,11 +1,14 @@
 // UI Kit resolvers for the project page and the issue panel.
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
 import * as jira from '../lib/jira.js';
 import { readChain, getSample, getSettings, setSettings, getIssueState, setIssueState, append } from '../lib/store.js';
 import { buildRecord, losses } from '../lib/record.js';
 import { loadStep, SAMPLE_INFO } from '../lib/sampleLoader.js';
 import { applyField, undoField } from '../lib/apply.js';
 
+// @forge/resolver is CommonJS (exports.default = Resolver). With "type": "module", both Node and the
+// Forge bundler hand a default import the whole module.exports, so unwrap .default when present.
+const Resolver = ResolverModule.default ?? ResolverModule;
 const resolver = new Resolver();
 
 async function perms(req, projectKey) {

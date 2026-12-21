@@ -1,0 +1,4 @@
+ERROR   2026-12-21T00:19:17.008Z f65c8cb4-df40-4c90-b70c-8c8ef3e8aa76 TypeError: resolver_out_namespaceObject is not a constructor
+    at <anonymous> (webpack://tally/src/resolvers/index.js:9:18)
+    at <anonymous> (webpack://tally/src/index.js:5:59)
+    at Object.<anonymous> (webpack://tally/src/index.js:5:59)
