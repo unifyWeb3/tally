@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Strong, Lozenge, Button, ProgressBar, SectionMessage,
   DynamicTable, Spinner, Toggle, Label, Link, EmptyState, xcss,
@@ -111,16 +111,26 @@ const App = () => {
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
 
+  const loadingRef = useRef(false);
   const loadSample = async () => {
+    // Disable at once: a second press while the first step is in flight used to start a parallel load.
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     setError(null);
-    for (let guard = 0; guard < 20; guard++) {
-      const p = await invoke('loadSampleStep');
-      if (p.error) { setError(`Loading stopped: ${p.error}. Press "Continue loading" to resume.`); setLoading(null); await refresh(); return; }
-      setLoading(p);
-      if (p.done) break;
+    setLoading({ next: sample?.next || 0, total: sample?.total || (sampleInfo.history + sampleInfo.test) });
+    try {
+      for (let guard = 0; guard < 60; guard++) {
+        const p = await invoke('loadSampleStep');
+        if (p.error) { setError(`Loading stopped: ${p.error}. Press "Continue loading" to resume.`); return; }
+        setLoading(p);
+        if (p.done) break;
+        if (p.busy) await new Promise((r) => setTimeout(r, 3000)); // another load holds this chunk: wait, then re-check
+      }
+    } finally {
+      loadingRef.current = false;
+      setLoading(null);
+      await refresh();
     }
-    setLoading(null);
-    await refresh();
   };
 
   const setForce = async (field, value) => {

@@ -62,3 +62,12 @@ export async function rememberProject(project) {
   const all = await listProjects();
   if (!all.includes(project)) await kvs.set('projects', [...all, project]);
 }
+
+/** Key-value adapter for loadLock.claimChunk. */
+export const lockKv = {
+  get: (key) => kvs.get(key),
+  async setIfAbsent(key, value) {
+    try { await kvs.set(key, value, { keyPolicy: 'FAIL_IF_EXISTS' }); return true; } catch { return false; }
+  },
+  del: (key) => kvs.delete(key),
+};

@@ -3,7 +3,8 @@
 // inside the 25 s UI invocation limit. Never writes the maintainers' answers into Jira.
 import bundle from '../data/sample-issues.json';
 import * as jira from './jira.js';
-import { getSample, setSample, rememberProject } from './store.js';
+import { getSample, setSample, rememberProject, lockKv } from './store.js';
+import { claimChunk } from './loadLock.js';
 import { modePriority } from './evidence.js';
 import { SAMPLE_LABEL, HISTORY_LABEL } from './batch.js';
 
@@ -49,6 +50,12 @@ export async function loadStep(projectKey) {
       modePriority: modePriority(bundle.history.map((h) => h.priority)), done: false, startedAt: new Date().toISOString(), warnings: [],
     };
     await rememberProject(projectKey);
+  }
+  // Claim this chunk before creating anything: a parallel loader gets busy, not duplicates.
+  const claim = await claimChunk(lockKv, projectKey, s.next);
+  if (!claim.ok) {
+    if (!(await getSample(projectKey))) await setSample(projectKey, s);
+    return { ...progress(s, items.length), busy: true, note: claim.reason };
   }
   const type = pickType(project);
   const slice = items.slice(s.next, s.next + CHUNK);
