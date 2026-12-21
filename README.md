@@ -1,0 +1,57 @@
+# Tally
+
+**A Rovo triage agent for Jira that has to earn its autonomy.** Tally sets priorities and finds duplicates. It seals every call in a hash chain before the answer is known, then scores it against what the real maintainers decided and against two simple baselines. A field acts on its own only after its record clears the bar. Until then it asks first.
+
+**Who it helps:** Jira team leads who want to know whether they can let the AI set priority or close duplicates without asking, and for which field.
+
+**One real result:** Tally triaged 60 real Apache Kafka issues (agent v3, space TL2). For **duplicates** it was right on 7 of the 7 it called (100% precision) and found 7 of 15 (47% recall). The text-match baseline managed 57% precision. Duplicates earned the right to act on their own after 30 scored calls. For **priority** it got 48% exactly right, against 52% for "always Medium" and 42% for text match, so priority **still asks first**. Tally reports that loss on its own page.
+
+- **Install link:** TODO (developer console, Distribution)
+- **Demo video (under 3 minutes):** TODO
+- **Auto-applied duplicate on a live issue:** TODO (issue key and link after the demo run)
+
+## Try it in 2 minutes
+
+You need a Jira Cloud site with Rovo enabled, and you need to be a site admin.
+
+1. Open the install link above, choose your site, and install Tally for Jira.
+2. Create a **company-managed** space, for example with the key `DEMO`.
+3. In the space, select **+** in the tab row and choose **Tally**. The page is at `/jira/software/c/projects/DEMO/apps/...`.
+4. Press **Load real sample** once. It creates 272 real Apache Kafka issues: 212 history issues and 60 to triage. Wait until it says the sample is ready.
+5. Open Rovo chat, choose the **Tally triage** agent, and send `Triage the next 10 issues in project DEMO`.
+6. Go back to the Tally page. Every call is sealed and scored, and the page shows each field's record against the two baselines and how far it is from the bar.
+7. Run step 5 six times in all to cover the 60 issues. Open any issue to see Tally's call, the evidence it used, the sealed hash and what the maintainers decided.
+
+## How it works
+
+- **Sealed before revealed.** `submit-calls` appends each call to an append-only chain in Forge storage (SHA-256, write-once keys). Only then does it read the maintainers' decision from the answer key. The page checks the chain on every load. If the chain breaks, all autonomy is frozen.
+- **Scored against real decisions and two baselines.** The baselines are "always the most common priority, never a duplicate" and a text-match guess built from the same evidence the agent saw.
+- **Earned autonomy, per field.** A field needs at least 30 scored calls, has to beat both baselines, and has to clear precision and recall bars (duplicate precision of at least 85%; urgent recall of at least 80% and urgent precision of at least 60%). Three misses in the last 10 calls drop it back to asking first. An admin can force a field back to asking first at any time.
+- **Guards.** Tally never lowers a priority a person set. A duplicate target must be older than the issue and in the same project. A blocked call is still sealed and scored. Every applied change stores what it replaced, so **Undo** restores it exactly.
+- **Built on:** a Forge Rovo agent with three actions (`get-batch`, `submit-calls`, `get-record`), a UI Kit project page and issue panel, an issue-updated trigger that records when a person reverts an auto-applied change, and a daily scheduled sweep. Scopes: `read:jira-work`, `write:jira-work`, `storage:app`. It makes no external calls and uses no Forge LLM.
+
+## Method and honest history
+
+- **Data.** Public Apache Kafka Jira issues, with each one's original report date. History issues carry the maintainers' outcome. Test issues carry no outcome, and their original Apache key is shown only after the call is sealed. Only issues reported earlier count as evidence. The answer key is imported only by `src/reveal.js`, which refuses any call that is not already sealed.
+- **Earlier versions.** An earlier space, TAL, holds versions v1 to v3 and stays on the record.
+  - v1 had a bug: the evidence search returned no earlier issues for 9 of the first 10.
+  - v2 fixed the evidence search and gave the agent the project's real priority rates.
+  - v3 changed only how evidence is gathered. The gaps were found by simulating the 6 remaining duplicates against the answer key; the fix is structural and nothing was tuned to a score.
+  - TAL's sample was accidentally loaded twice, so its duplicate scores are unreliable. The loader now locks each chunk. The TL2 numbers above come from v3 only, on a single load.
+- **The guard fix.** The duplicate guard was later fixed to treat a same-day target as older by Jira creation order. Scoring always read the sealed call, so no score changed.
+
+## Limits
+
+- Priority has not earned autonomy on this data: "always Medium" is a strong baseline for Kafka.
+- 60 test issues and 15 real duplicates make a small sample, so a single call moves the percentages a lot.
+- Tally only links duplicates to issues already in the same Jira space.
+- Scoring on live issues comes from what the team later does (keeps, accepts or reverts the change), which takes days to show.
+- It needs Rovo. The project page works without Rovo, but nothing gets triaged.
+
+## Develop
+
+```
+npm install
+npm test
+forge deploy -e development && forge install -e development
+```
