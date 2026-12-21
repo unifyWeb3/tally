@@ -27,7 +27,7 @@ export const getProject = (key) => call('GET', route`/rest/api/3/project/${key}`
  */
 export async function permissions(projectKey) {
   const res = await api.asUser().requestJira(
-    route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=${'BROWSE_PROJECTS,EDIT_ISSUES,ADMINISTER_PROJECTS'}`,
+    route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=${'BROWSE_PROJECTS,EDIT_ISSUES,ADMINISTER_PROJECTS,ADMINISTER'}`,
     { headers: { Accept: 'application/json' } },
   );
   const text = await res.text();
@@ -36,9 +36,27 @@ export async function permissions(projectKey) {
     err.status = res.status;
     throw err;
   }
-  const perms = JSON.parse(text).permissions || {};
+  const result = readMyPermissions(JSON.parse(text));
+  console.log(`permissions ${projectKey}: ${JSON.stringify(result)}`);
+  return result;
+}
+
+/**
+ * Turn a /mypermissions body into flags. A space (project) admin or a Jira admin may load the
+ * sample and change autonomy: a site admin who created a company-managed space can lack
+ * ADMINISTER_PROJECTS when the scheme gives it only to a role they are not in.
+ */
+export function readMyPermissions(body) {
+  const perms = body?.permissions || {};
   const has = (perm) => perms[perm]?.havePermission === true;
-  return { browse: has('BROWSE_PROJECTS'), edit: has('EDIT_ISSUES'), admin: has('ADMINISTER_PROJECTS') };
+  const jiraAdmin = has('ADMINISTER');
+  return {
+    browse: has('BROWSE_PROJECTS'),
+    edit: has('EDIT_ISSUES'),
+    admin: has('ADMINISTER_PROJECTS') || jiraAdmin,
+    projectAdmin: has('ADMINISTER_PROJECTS'),
+    jiraAdmin,
+  };
 }
 
 export const ISSUE_FIELDS = ['summary', 'description', 'issuetype', 'components', 'created', 'status', 'resolution', 'priority', 'labels', 'project', 'issuelinks'];
