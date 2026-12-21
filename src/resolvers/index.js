@@ -13,7 +13,7 @@ const resolver = new Resolver();
 
 async function perms(req, projectKey) {
   const project = await jira.getProject(projectKey);
-  return { project, ...(await jira.permissions(req.context.accountId, project.id)) };
+  return { project, ...(await jira.permissions(project.key)) };
 }
 
 const projectKeyOf = (req) => req.context?.extension?.project?.key;

@@ -20,15 +20,24 @@ async function call(method, path, body) {
 
 export const getProject = (key) => call('GET', route`/rest/api/3/project/${key}`);
 
-/** Can this account browse (and optionally administer) the project? Uses the account from Forge context, never an input. */
-export async function permissions(accountId, projectId) {
-  const res = await call('POST', route`/rest/api/3/permissions/check`, {
-    accountId,
-    projectPermissions: [
-      { permissions: ['BROWSE_PROJECTS', 'EDIT_ISSUES', 'ADMINISTER_PROJECTS'], projects: [Number(projectId)] },
-    ],
-  });
-  const has = (perm) => (res.projectPermissions || []).some((p) => p.permission === perm && (p.projects || []).map(String).includes(String(projectId)));
+/**
+ * Can the calling user browse, edit and administer the project? Runs asUser against
+ * GET /mypermissions, so Jira answers for the person in Forge context and never for an agent input.
+ * (POST /permissions/check with an accountId needs Administer Jira when called asApp: 403 live, Dec 21.)
+ */
+export async function permissions(projectKey) {
+  const res = await api.asUser().requestJira(
+    route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=${'BROWSE_PROJECTS,EDIT_ISSUES,ADMINISTER_PROJECTS'}`,
+    { headers: { Accept: 'application/json' } },
+  );
+  const text = await res.text();
+  if (!res.ok) {
+    const err = new Error(`Jira permission check failed (${res.status}): ${text.slice(0, 200)}`);
+    err.status = res.status;
+    throw err;
+  }
+  const perms = JSON.parse(text).permissions || {};
+  const has = (perm) => perms[perm]?.havePermission === true;
   return { browse: has('BROWSE_PROJECTS'), edit: has('EDIT_ISSUES'), admin: has('ADMINISTER_PROJECTS') };
 }
 

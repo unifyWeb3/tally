@@ -13,7 +13,7 @@ export async function authorizedProject(payload, context, need = 'browse') {
   const project = await jira.getProject(projectKey);
   const accountId = accountIdOf(payload, context);
   if (!accountId) throw new Error('Could not identify the user for a permission check.');
-  const perms = await jira.permissions(accountId, project.id);
+  const perms = await jira.permissions(project.key);
   if (!perms.browse) throw new Error(`You can't browse project ${projectKey}.`);
   if (need === 'edit' && !perms.edit) throw new Error(`You can't edit issues in ${projectKey}, so Tally won't act there for you.`);
   return { projectKey: project.key, project, accountId, perms };
