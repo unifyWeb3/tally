@@ -1,0 +1,15 @@
+# Live auto-applied duplicate, development install on one-atlas-y2i5b, space TL2, agent v3
+# Demo issue TL2-273 written by the user for the demo, restating history issue TL2-5.
+
+## forge logs -e development (get-batch)
+INFO    2026-12-21T10:02:27.007Z 3090c4ef-aa37-4574-9365-19150142d29a evidence TL2-273: terms=["unified","storage","module","moved","test","log"] jqlHits=91 jqlOlder=90 listedAdded=122 ranked=71 returned=5
+
+## Rovo submit-calls report (pasted by the user)
+Calls: [{"issueKey":"TL2-273","priority":"Low","duplicateOf":"TL2-5","confidence":0.8,"evidenceIds":["E1"],"reason":"This is a duplicate of TL2-5 (E1), which has the exact same summary and was resolved as Fixed with Low priority."}]
+Sealed 1 call before seeing the answers. Applied on their own: 1 (duplicates). Suggested for a person to accept: 1 (priority). Blocked by a guard: 0.
+
+## Jira state, confirmed by the user on the issue (screenshot, 2026-12-21)
+- Status: Done.
+- Linked work items: "duplicates TL2-5". Created by Tally's auto-apply; nobody pressed Accept.
+- Priority: Critical, unchanged by Tally (its Low is still a suggestion awaiting a person, as the report says).
+- Not yet seen: the Resolution field and the Tally issue panel (Undo button).
