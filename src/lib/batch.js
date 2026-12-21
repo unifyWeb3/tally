@@ -2,27 +2,14 @@
 import * as jira from './jira.js';
 import { searchTerms, rankBySimilarity, toEvidence, textMatchBaseline, modePriority, baseRates } from './evidence.js';
 import { getSample, getIssueState, setEvidenceSnapshot } from './store.js';
+import { isEarlier } from './guards.js';
+
+export { isEarlier };
 
 export const SAMPLE_LABEL = 'tally-sample';
 export const HISTORY_LABEL = 'tally-history';
 
 const q = (s) => `"${String(s).replace(/["\\]/g, ' ')}"`;
-
-/**
- * Is `h` earlier than `issue`? Full timestamps when both have them. Sample issues carry only the
- * original report date, so on the same day the Jira creation order breaks the tie (history issues
- * are created before test issues, so a same-day duplicate target counts as earlier).
- */
-export function isEarlier(h, issue) {
-  if (h.key === issue.key) return false;
-  const a = String(h.created || ''), b = String(issue.created || '');
-  const dateOnly = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x);
-  if (dateOnly(a) || dateOnly(b)) {
-    if (a.slice(0, 10) !== b.slice(0, 10)) return a.slice(0, 10) < b.slice(0, 10);
-    return new Date(h.jiraCreated) < new Date(issue.jiraCreated);
-  }
-  return new Date(a) < new Date(b);
-}
 
 /**
  * Earlier issues similar to `issue`, as E1-E5. Every earlier issue in scope is listed (once per

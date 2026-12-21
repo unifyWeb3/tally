@@ -92,6 +92,18 @@ test('guards: duplicate target must exist, share the project, be older and not p
   assert.equal(checkDuplicate({ issue, target: { key: 'TS-2', projectKey: 'TS', created: '2026-01-01' } }).ok, true);
 });
 
+test('guards: same-day duplicate target counts as older by Jira creation order (TL2-239 -> TL2-212)', () => {
+  // Real case: "Bump lz4 to 1.11.2", KAFKA-20937 duplicate of KAFKA-20936, both reported 2026-08-14.
+  const issue = { key: 'TL2-239', projectKey: 'TL2', created: '2026-08-14', jiraCreated: '2026-12-21T09:02:40.000+0000' };
+  const target = { key: 'TL2-212', projectKey: 'TL2', created: '2026-08-14', jiraCreated: '2026-12-21T09:02:30.000+0000' };
+  assert.equal(checkDuplicate({ issue, target }).ok, true);
+  // Same day, but the target was created after the issue: still refused.
+  assert.equal(checkDuplicate({ issue: target, target: issue }).ok, false);
+  // A live issue created today against a dated history issue.
+  const live = { key: 'TL2-273', projectKey: 'TL2', created: '2026-12-21T10:00:00.000+0000', jiraCreated: '2026-12-21T10:00:00.000+0000' };
+  assert.equal(checkDuplicate({ issue: live, target }).ok, true);
+});
+
 test('guards: only open issues in the given project', () => {
   assert.equal(checkIssue({ projectKey: 'TS', statusCategory: 'new' }, 'TS').ok, true);
   assert.equal(checkIssue({ projectKey: 'XX', statusCategory: 'new' }, 'TS').ok, false);

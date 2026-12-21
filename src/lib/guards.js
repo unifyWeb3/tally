@@ -45,11 +45,27 @@ export function checkPriority({ current, proposed, setByHuman }) {
   return { ok: true, change: true };
 }
 
+/**
+ * Is h earlier than issue? Sample issues carry the original Apache date with no time: on the same
+ * day, Jira's creation order (jiraCreated) decides, which follows the maintainers' issue order.
+ * Used by evidence gathering and by the duplicate guard, so both apply one rule.
+ */
+export function isEarlier(h, issue) {
+  if (h.key === issue.key) return false;
+  const a = String(h.created || ''), b = String(issue.created || '');
+  const dateOnly = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x);
+  if (dateOnly(a) || dateOnly(b)) {
+    if (a.slice(0, 10) !== b.slice(0, 10)) return a.slice(0, 10) < b.slice(0, 10);
+    return new Date(h.jiraCreated) < new Date(issue.jiraCreated);
+  }
+  return new Date(a) < new Date(b);
+}
+
 /** Duplicate target: exists, same project, older, does not point back. */
 export function checkDuplicate({ issue, target }) {
   if (!target) return { ok: false, reason: 'duplicate target not found' };
   if (target.projectKey !== issue.projectKey) return { ok: false, reason: 'duplicate target is in another project' };
-  if (!(new Date(target.created) < new Date(issue.created))) return { ok: false, reason: 'duplicate target is not older than this issue' };
+  if (!isEarlier(target, issue)) return { ok: false, reason: 'duplicate target is not older than this issue' };
   if (target.duplicateOf && target.duplicateOf === issue.key) return { ok: false, reason: 'duplicate target already points back at this issue' };
   return { ok: true };
 }
