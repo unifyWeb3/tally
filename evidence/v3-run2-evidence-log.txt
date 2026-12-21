@@ -1,0 +1,21 @@
+# Run 2 (TAL-487..506). get-batch ran twice: 01:18Z on v2 code, 08:05Z on v3 (deployed 01:22Z). The 08:05 snapshot is what the sealed calls used.
+INFO    2026-12-21T01:18:34.136Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-487: terms=["conflict","connect","javadoc","system","plugin","tests","fail","load"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=81 returned=5
+INFO    2026-12-21T01:18:34.514Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-489: terms=["converter","simple","header","infers","string","number","starts","digit"] jqlHits=80 jqlOlder=80 fallbackAdded=0 ranked=60 returned=5
+INFO    2026-12-21T01:18:34.867Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-491: terms=["changes","revert","public","api","kip"] jqlHits=100 jqlOlder=98 fallbackAdded=0 ranked=89 returned=5
+INFO    2026-12-21T01:18:35.328Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-493: terms=["purgatories","transitions","unattached","resigned","client","append","leader","clear"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=83 returned=5
+INFO    2026-12-21T01:18:35.654Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-495: terms=["connection","instance","initial","client","only","send","each","rpc"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=88 returned=5
+INFO    2026-12-21T01:18:35.943Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-497: terms=["java","lz4","cve"] jqlHits=46 jqlOlder=44 fallbackAdded=0 ranked=42 returned=5
+INFO    2026-12-21T01:18:36.174Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-499: terms=["bump","lz4"] jqlHits=18 jqlOlder=16 fallbackAdded=0 ranked=16 returned=5
+INFO    2026-12-21T01:18:36.436Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-501: terms=["htmltest","replace","runner"] jqlHits=22 jqlOlder=22 fallbackAdded=0 ranked=18 returned=5
+INFO    2026-12-21T01:18:36.750Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-504: terms=["internals","hamcrest","streams","package","remove","org"] jqlHits=100 jqlOlder=100 fallbackAdded=0 ranked=91 returned=5
+INFO    2026-12-21T01:18:36.991Z 2196b177-99ac-473d-8e6c-090c9bc4a30a evidence TAL-506: terms=["log4j","cve","api"] jqlHits=42 jqlOlder=42 fallbackAdded=0 ranked=40 returned=5
+INFO    2026-12-21T08:05:49.706Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-487: terms=["conflict","connect","javadoc","system","plugin","tests","fail","load"] jqlHits=100 jqlOlder=100 listedAdded=198 ranked=243 returned=5
+INFO    2026-12-21T08:05:50.188Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-489: terms=["converter","simple","header","infers","string","number","starts","digit"] jqlHits=80 jqlOlder=80 listedAdded=233 ranked=267 returned=5
+INFO    2026-12-21T08:05:50.771Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-491: terms=["changes","revert","public","api","kip"] jqlHits=100 jqlOlder=98 listedAdded=200 ranked=263 returned=5
+INFO    2026-12-21T08:05:51.367Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-493: terms=["purgatories","transitions","unattached","resigned","client","append","leader","clear"] jqlHits=100 jqlOlder=100 listedAdded=210 ranked=153 returned=5
+INFO    2026-12-21T08:05:51.753Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-495: terms=["connection","instance","initial","client","only","send","each","rpc"] jqlHits=100 jqlOlder=100 listedAdded=198 ranked=257 returned=5
+INFO    2026-12-21T08:05:52.470Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-497: terms=["java","lz4","cve"] jqlHits=46 jqlOlder=46 listedAdded=262 ranked=210 returned=5
+INFO    2026-12-21T08:05:52.906Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-499: terms=["bump","lz4"] jqlHits=18 jqlOlder=18 listedAdded=290 ranked=210 returned=5
+INFO    2026-12-21T08:05:53.312Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-501: terms=["htmltest","replace","runner"] jqlHits=22 jqlOlder=22 listedAdded=285 ranked=227 returned=5
+INFO    2026-12-21T08:05:53.752Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-504: terms=["internals","hamcrest","streams","package","remove","org"] jqlHits=100 jqlOlder=100 listedAdded=200 ranked=263 returned=5
+INFO    2026-12-21T08:05:54.289Z 6c5ac276-2c6d-443f-966d-aa5cccd466d3 evidence TAL-506: terms=["log4j","cve","api"] jqlHits=42 jqlOlder=42 listedAdded=272 ranked=259 returned=5
