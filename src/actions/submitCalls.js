@@ -21,7 +21,7 @@ function parseCalls(callsJson) {
   return Array.isArray(parsed) ? parsed : parsed.calls || [parsed];
 }
 
-export async function submitCalls(payload, context) {
+export async function submitCalls(payload, context, { by = 'person' } = {}) {
   let auth;
   try {
     auth = await authorizedProject(payload, context, 'edit');
@@ -59,7 +59,7 @@ export async function submitCalls(payload, context) {
       if (!snap) { results.push({ issueKey: key, status: 'rejected', errors: ['not in a batch from get-batch; call get-batch first'] }); continue; }
       results.push(snap.mode === 'replay'
         ? await sealPast({ projectKey, call: v.call, snap, add })
-        : await sealAndAct({ projectKey, call: v.call, snap, sample, add, records, mayActAlone }));
+        : await sealAndAct({ projectKey, call: v.call, snap, sample, add, records, mayActAlone, by }));
     } catch (e) {
       results.push({ issueKey: key, status: 'error', errors: [e.message] });
     }
@@ -105,7 +105,7 @@ async function sealPast({ projectKey, call, snap, add }) {
 }
 
 /** One call on an open issue: seal it, act or suggest per field, then (practice issues only) reveal the answer. */
-async function sealAndAct({ projectKey, call, snap, sample, add, records, mayActAlone }) {
+async function sealAndAct({ projectKey, call, snap, sample, add, records, mayActAlone, by }) {
   const { issueKey } = call;
   if (await getIssueState(issueKey)) return { issueKey, status: 'rejected', errors: ['this issue already has a sealed call'] };
   const issue = await jira.getIssue(issueKey);
@@ -118,7 +118,7 @@ async function sealAndAct({ projectKey, call, snap, sample, add, records, mayAct
   const sealed = await add({
     kind: 'call', callId: randomUUID(), agentVersion: AGENT_VERSION, mode: snap.mode, issueKey, sampleId: issue.sampleId || null,
     priority: call.priority, duplicateOf: call.duplicateOf, confidence: call.confidence,
-    evidenceIds: call.evidenceIds, evidenceKeys, reason: call.reason, baselines: snap.baselines, by: 'person',
+    evidenceIds: call.evidenceIds, evidenceKeys, reason: call.reason, baselines: snap.baselines, by,
   });
 
   // 3. Act per field. A failure here is recorded; the sealed call is still scored below.

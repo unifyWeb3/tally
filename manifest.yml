@@ -84,6 +84,38 @@ modules:
           type: string
           required: true
           description: Either "duplicates" or "priority".
+    - key: seal-agent-call
+      name: Tally - seal and act on the agent's call
+      function: sealAgentCall
+      actionVerb: UPDATE
+      description: Automation step to use after a "Use agent" step that runs Tally triage. Seals the agent's call for one issue, then acts or suggests according to each field's earned permission.
+      config:
+        resource: automation-step
+        render: native
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The issue the rule runs on, usually the issue key smart value.
+        agentResponse:
+          title: Agent's answer
+          type: string
+          required: true
+          description: The answer from the "Use agent" step.
+      outputs:
+        result:
+          description: What Tally did with the call
+          type: string
+          nullable: true
+      outputContext:
+        entityName: tallycall
+        outputType: OBJECT
+        outputDomain: jira
+  automation:actionProvider:
+    - key: tally-automation
+      actions:
+        - seal-agent-call
   jira:projectPage:
     - key: tally-project-page
       resource: project-page
@@ -119,6 +151,8 @@ modules:
       handler: index.getRecord
     - key: checkPermission
       handler: index.checkPermission
+    - key: sealAgentCall
+      handler: index.sealAgentCall
     - key: resolver
       handler: index.resolver
     - key: issueUpdated
@@ -130,6 +164,8 @@ resources:
     path: src/frontend/projectPage.jsx
   - key: issue-panel
     path: src/frontend/issuePanel.jsx
+  - key: automation-step
+    path: src/frontend/automationStep.jsx
   - key: agent-prompt
     path: prompts
   - key: icons

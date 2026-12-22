@@ -15,7 +15,7 @@ test('no stored record or state carries an account ID', () => {
     const src = readFileSync(f, 'utf8');
     // Any `by:` written to the chain or issue state must be a role, never an identity.
     for (const m of src.matchAll(/\bby:\s*([^,}\n]+)/g)) {
-      assert.match(m[1].trim(), /^'(person|auto)'$|^by$/, `${f}: by: ${m[1].trim()}`);
+      assert.match(m[1].trim(), /^'(person|auto|automation)'$|^by$/, `${f}: by: ${m[1].trim()}`);
     }
     for (const m of src.matchAll(/\b(applyField|undoField)\([^)]*\)/g)) {
       assert.doesNotMatch(m[0], /accountId|atlassianId/, `${f}: ${m[0]}`);

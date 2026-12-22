@@ -500,3 +500,13 @@ test('check-permission: earned, lost, untested and broken records all answer pla
   assert.match(broken.reason, /record broken/);
   assert.match(ask([], 'assignee').error, /duplicates/);
 });
+
+test('automation: reads the call out of an agent answer, and nothing else', async () => {
+  const { extractCalls } = await import('../src/lib/agentAnswer.js');
+  const call = { issueKey: 'KT-1', priority: 'Medium', reason: 'a "quoted" ] bracket' };
+  assert.deepEqual(extractCalls(`Here is my call [see E1]:\n\`\`\`json\n${JSON.stringify([call])}\n\`\`\`\nDone.`), [call]);
+  assert.deepEqual(extractCalls(JSON.stringify(call)), [call]);
+  assert.deepEqual(extractCalls('I could not decide. {"priority":"High"}'), []);
+  assert.deepEqual(extractCalls('[broken {"issueKey":'), []);
+  assert.deepEqual(extractCalls(undefined), []);
+});
