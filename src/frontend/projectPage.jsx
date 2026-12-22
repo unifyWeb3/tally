@@ -57,6 +57,9 @@ function Permissions({ track, minScored, scope }) {
   );
 }
 
+// Keeps the label whole when the text beside it wraps.
+const label = xcss({ minWidth: '56px' });
+
 function History({ items }) {
   if (!items.length) return null;
   return (
@@ -64,7 +67,7 @@ function History({ items }) {
       <Heading size="xsmall">Permission won and lost</Heading>
       {[...items].reverse().map((h) => (
         <Inline key={`${h.field}-${h.seq}`} space="space.100" alignBlock="center">
-          <Lozenge appearance={h.to === 'auto' ? 'success' : 'removed'}>{h.to === 'auto' ? 'Earned' : 'Lost'}</Lozenge>
+          <Box xcss={label}><Lozenge appearance={h.to === 'auto' ? 'success' : 'removed'}>{h.to === 'auto' ? 'Earned' : 'Lost'}</Lozenge></Box>
           <Text><Strong>{FIELD_LABEL[h.field]}</Strong>{` after ${h.at} results (record #${h.seq}): ${h.why}.`}</Text>
         </Inline>
       ))}
@@ -149,6 +152,7 @@ const App = () => {
   const [loading, setLoading] = useState(null);
   const [showRun, setShowRun] = useState(false);
   const [noRovo, setNoRovo] = useState(false);
+  const [asked, setAsked] = useState(false);
 
   // Opens Rovo chat with Tally and the prompt filled in. On a site without Rovo, say so and offer the recorded run.
   const ask = (prompt) => async () => {
@@ -156,6 +160,7 @@ const App = () => {
       if (!(await rovo.isEnabled())) { setNoRovo(true); return; }
       await rovo.open({ type: 'forge', agentName: 'Tally triage', agentKey: 'tally-triage', prompt });
       setNoRovo(false);
+      setAsked(true);
     } catch { setNoRovo(true); }
   };
 
@@ -244,6 +249,7 @@ const App = () => {
           <Button onClick={() => setShowRun(true)}>See a recorded run</Button>
           {!own.scored && !noRovo && <Text size="small">No Ask Rovo button on this site? The recorded run shows what Tally does.</Text>}
         </Inline>
+        {asked && !noRovo && <Text size="small">Chat opened without Tally? Press the button again. The first press can be lost while Rovo loads.</Text>}
         {noRovo && (
           <SectionMessage appearance="warning" title="Rovo chat didn't open on this site">
             <Text>Tally's agent runs in Rovo, so it can't triage here until an organization admin turns Rovo on. You can still see a recorded run from our demo space.</Text>

@@ -13,7 +13,7 @@ export async function getBatch(payload, context) {
     const batch = past ? await buildPastBatch(projectKey, size) : await buildBatch(projectKey, size);
     if (past && !batch.issues.length) return { projectKey, mode: 'replay', issues: [], note: 'No closed issues left to test on in this project.' };
     if (!batch.issues.length) {
-      return { projectKey, mode: batch.mode, issues: [], note: 'No untriaged issues. If this is a new site, an admin can press "Load real sample" on the Tally project page.' };
+      return { projectKey, mode: batch.mode, issues: [], note: 'No untriaged issues left in this project. If it has no closed issues yet, an admin can press "Load a demo team" on the Tally page.' };
     }
     return {
       projectKey,
