@@ -1,9 +1,10 @@
 // UI Kit resolvers for the project page and the issue panel.
 import ResolverModule from '@forge/resolver';
 import * as jira from '../lib/jira.js';
-import { readChain, getSample, getSettings, setSettings, getIssueState, setIssueState, append } from '../lib/store.js';
+import { readChain, getSample, getDemo, getSettings, setSettings, getIssueState, setIssueState, append } from '../lib/store.js';
 import { buildRecord, losses } from '../lib/record.js';
 import { loadStep, SAMPLE_INFO } from '../lib/sampleLoader.js';
+import { loadDemoStep, DEMO_INFO } from '../lib/demoLoader.js';
 import { applyField, undoField } from '../lib/apply.js';
 
 // @forge/resolver is CommonJS (exports.default = Resolver). With "type": "module", both Node and the
@@ -23,13 +24,15 @@ resolver.define('getProjectState', async (req) => {
   const projectKey = projectKeyOf(req);
   const p = await perms(req, projectKey);
   if (!p.browse) return { error: 'You cannot browse this project.' };
-  const [records, settings, sample] = await Promise.all([readChain(projectKey), getSettings(projectKey), getSample(projectKey)]);
+  const [records, settings, sample, demo] = await Promise.all([readChain(projectKey), getSettings(projectKey), getSample(projectKey), getDemo(projectKey)]);
   const rec = buildRecord(records, { force: settings.force });
   const testTotal = sample?.testOrder?.length || 0;
   return {
     projectKey, isAdmin: p.admin, settings,
     sample: sample ? { done: sample.done, next: sample.next, total: sample.total, created: Object.keys(sample.created).length, testTotal, warnings: sample.warnings || [] } : null,
     sampleInfo: SAMPLE_INFO,
+    demo: demo ? { next: demo.next, done: demo.done, total: DEMO_INFO.closed + DEMO_INFO.open, warnings: demo.warnings || [] } : null,
+    demoInfo: DEMO_INFO,
     record: { chain: rec.chain, scores: rec.scores, autonomy: rec.autonomy, own: { scores: rec.own.scores, autonomy: rec.own.autonomy, replayed: rec.own.replayed, scored: rec.own.scored, history: rec.own.history }, history: rec.history, live: rec.live, recent: rec.recent, counts: rec.counts, config: rec.config, versions: rec.versions, currentVersion: rec.currentVersion, losses: losses(rec.scores) },
   };
 });
@@ -40,6 +43,17 @@ resolver.define('loadSampleStep', async (req) => {
   if (!p.admin) return { error: 'Only a project admin can load the sample.' };
   try {
     return await loadStep(projectKey);
+  } catch (e) {
+    return { error: e.message };
+  }
+});
+
+resolver.define('loadDemoStep', async (req) => {
+  const projectKey = projectKeyOf(req);
+  const p = await perms(req, projectKey);
+  if (!p.admin) return { error: 'Only a space admin can load the demo team.' };
+  try {
+    return await loadDemoStep(projectKey);
   } catch (e) {
     return { error: e.message };
   }

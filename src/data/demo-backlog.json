@@ -1,0 +1,1144 @@
+{
+"project": "KAFKA",
+"source": "Apache Software Foundation public Jira, https://issues.apache.org/jira",
+"fetchedAt": "2026-12-22T06:54:26+00:00",
+"seed": 2026,
+"pool": 100,
+"tested": 40,
+"duplicates": 13,
+"issues": [
+{
+"id": "B292751",
+"sourceKey": "KAFKA-15443",
+"summary": "Upgrade RocksDB dependency",
+"description": "Kafka Streams currently depends on RocksDB 7.9.2\n\nHowever, the latest version of RocksDB is already 8.5.3. We should check the RocksDB release notes to see what benefits we get to upgrade to the latest version (and file corresponding tickets to exploit improvement of newer releases as applicable).\n\n\nFrom the duplicate ticket [issue]:\n\nKafka still uses rocksdbjni version 7.x (ref: [[link removed] which is no longer receiving backports from upstream.\nPlease update to rocksdb version 9.x (latest version) so that security updates are received.\n\nExamples for critical vulnerabilities (CVE score 9.8) in rocksdb version 7.x:\n[[link removed]\n[[link removed]\n\n(updating to the tip of 8.x release fixes these two vulnerabilities but for any new security fixes, we will need to move to 9.x)",
+"priority": "Highest",
+"created": "2023-09-08"
+},
+{
+"id": "B376734",
+"sourceKey": "KAFKA-16085",
+"summary": "remote copy lag bytes/segments metrics don't update all topic value",
+"description": "The metrics added in [KIP-963|[link removed] is BrokerTopicMetrics, which means it should provide per-topic metric value and all topics metric value. But current implementation doesn't update all topic metric value.",
+"priority": "Medium",
+"created": "2024-01-05"
+},
+{
+"id": "B527195",
+"sourceKey": "KAFKA-16104",
+"summary": "Enable additional PlaintextConsumerTest tests for new consumer",
+"description": "It should be possible to enable:\n * testAutoCommitOnClose\n * testAutoCommitOnCloseAfterWakeup\n * testExpandingTopicSubscriptions\n * testShrinkingTopicSubscriptions\n * testMultiConsumerSessionTimeoutOnClose ([issue] has been fixed)\n * testMultiConsumerSessionTimeoutOnStopPolling\n * testAutoCommitOnRebalance\n * testPerPartitionLeadMetricsCleanUpWithSubscribe\n * testPerPartitionLagMetricsCleanUpWithSubscribe\n * testStaticConsumerDetectsNewPartitionCreatedAfterRestart",
+"priority": "High",
+"created": "2024-01-09"
+},
+{
+"id": "B622223",
+"sourceKey": "KAFKA-16116",
+"summary": "AsyncKafkaConsumer: Add missing rebalance metrics",
+"description": "The following metrics are missing:\n|[rebalance-latency-avg|[link removed]\n|[rebalance-latency-max|[link removed]\n|[rebalance-latency-total|[link removed]\n|[rebalance-rate-per-hour|[link removed]\n|[rebalance-total|[link removed]\n|[failed-rebalance-rate-per-hour|[link removed]\n|[failed-rebalance-total|[link removed]",
+"priority": "High",
+"created": "2024-01-11"
+},
+{
+"id": "B630142",
+"sourceKey": "KAFKA-16117",
+"summary": "Add Integration test for checking if the correct assignor is chosen",
+"description": "h4.  We are trying to test this section of the KIP-848\nh4. Assignor Selection\n\nThe group coordinator has to determine which assignment strategy must be used for the group. The group's members may not have exactly the same assignors at any given point in time - e.g. they may migrate from an assignor to another one for instance. The group coordinator will chose the assignor as follow:\n * A client side assignor is used if possible. This means that a client side assignor must be supported by all the members. If multiple are, it will respect the precedence defined by the members when they advertise their supported client side assignors.\n * A server side assignor is used otherwise. If multiple server side assignors are specified in the group, the group coordinator uses the most common one. If a member does not provide an assignor, the group coordinator will default to the first one in {{{}group.consumer.assignors{}}}.",
+"priority": "Low",
+"created": "2024-01-11"
+},
+{
+"id": "B843955",
+"sourceKey": "KAFKA-16144",
+"summary": "Controller leader checkQuorum timer should skip only 1 controller case",
+"description": "In [issue], we fixed the potential \"split brain\" issue by adding the check quorum timer. This timer will be updated when the follower fetch request arrived. And it expires the timer when the there are no majority of voter followers fetch from leader, and resign the leadership. \n\nBut in [issue], we forgot to consider the case where there's only 1 controller node. If there's only 1 controller node (and no broker node), there will be no fetch request arrived, so the timer will expire each time. However, if there's only 1 node, we don't have to care about the \"check quorum\" at all. We should skip the check for only 1 controller node case.\n\nCurrently, this issue will happen only when there's 1 controller node and no any broker node (i.e. no fetch request sent to the controller).",
+"priority": "Highest",
+"created": "2024-01-16"
+},
+{
+"id": "B208226",
+"sourceKey": "KAFKA-16190",
+"summary": "Member should send full heartbeat when rejoining",
+"description": "The heartbeat request builder should make sure that all fields are sent in the heartbeat request when the consumer rejoins (currently the HeartbeatRequestManager request builder is reset on failure scenarios, which should cover the fence+rejoin sequence). \nNote that the existing HeartbeatRequestManagerTest.testHeartbeatState misses this exact case given that it does explicitly change the subscription when it gets fenced. We should ensure we test a consumer that keeps it same initial subscription when it rejoins after being fenced.",
+"priority": "High",
+"created": "2024-01-24"
+},
+{
+"id": "B358687",
+"sourceKey": "KAFKA-16209",
+"summary": "fetchSnapshot might return null if topic is created before v2.8",
+"description": "Remote log manager will fetch snapshot via ProducerStateManager [here|[link removed] but the snapshot map might get nothing if the topic has no snapshot created, ex: topics before v2.8. Need to fix it to avoid NPE.\n\nold PR: [link removed]",
+"priority": "Medium",
+"created": "2024-01-30"
+},
+{
+"id": "B366606",
+"sourceKey": "KAFKA-16210",
+"summary": "Upgrade jose4j to 0.9.4",
+"description": "",
+"priority": "Medium",
+"created": "2024-01-30"
+},
+{
+"id": "B374525",
+"sourceKey": "KAFKA-16211",
+"summary": "Inconsistent config values in CreateTopicsResult and DescribeConfigsResult",
+"description": "When creating a topic in KRaft cluster, a config value returned in CreateTopicsResult is different than what you get from describe topic configs, if the config was set in broker.properties or controller.properties or in both but with different values. \n\n \n\nFor example, start a broker with `segment.bytes` set to 573741824 in the properties file and then create a topic, the CreateTopicsResult contains:\n\nConfigEntry(name=segment.bytes, value=1073741824, source=DEFAULT_CONFIG, isSensitive=false, isReadOnly=false, synonyms=[], type=INT, documentation=null)\n\n because the controller was started without setting this config. \n\nHowever when you describe configurations for the same topic, the config value set by the broker is returned:\n\nCreate topic configsConfigEntry(name=segment.bytes, value=573741824, source=STATIC_BROKER_CONFIG, isSensitive=false, isReadOnly=false, synonyms=[], type=null, documentation=null)\n\n \n\nVice versa, if the controller is started with this config set to a different value, the create topic request returns the value set by the controller and then when you describe the config for the same topic, you get the value set by the broker. This makes it confusing to understand which value being is used.",
+"priority": "Low",
+"created": "2024-01-30"
+},
+{
+"id": "B509148",
+"sourceKey": "KAFKA-16228",
+"summary": "Add remote log metadata flag to the dump log tool",
+"description": "It would be good to improve the kafka-dump-log.sh tool adding a decode flag for __remote_log_metadata records.\n\n{code}\nbin/kafka-dump-log.sh --remote-log-metadata-decoder --files /opt/kafka/data/__remote_log_metadata-0/00000000000000000000.log \n{code}",
+"priority": "Medium",
+"created": "2024-02-06"
+},
+{
+"id": "B691285",
+"sourceKey": "KAFKA-16251",
+"summary": "Fenced member should not send heartbeats while waiting for onPartitionsLost to complete",
+"description": "When a member gets fenced, it transitions to FENCED state and triggers the onPartitionsLost callback to release it assignment. Members should stop sending heartbeats while FENCED, and resume sending it only after completing the callback, when it transitions to JOINING.",
+"priority": "High",
+"created": "2024-02-13"
+},
+{
+"id": "B730880",
+"sourceKey": "KAFKA-16256",
+"summary": "Update ConsumerConfig to validate use of group.remote.assignor and partition.assignment.strategy based on group.protocol",
+"description": "{{ConsumerConfig}} supports both the {{group.remote.assignor}} and {{partition.assignment.strategy}} configuration options. These, however, should not be used together; the former is applicable only when the {{group.protocol}} is set to {{consumer}} and the latter when the {{group.protocol}} is set to {{{}classic{}}}. We should emit a warning if the user specifies the incorrect configuration based on the value of {{{}group.protocol{}}}.",
+"priority": "Highest",
+"created": "2024-02-14"
+},
+{
+"id": "B825908",
+"sourceKey": "KAFKA-16268",
+"summary": "Update fetch_from_follower_test.py to support KIP-848’s group protocol config",
+"description": "This task is to update the test method(s) in {{fetch_from_follower_test.py}} to support the {{group.protocol}} configuration introduced in [KIP-848|[link removed] by adding an optional {{group_protocol}} argument to the tests and matrixes.\n\nSee [issue] as an example of how the test parameters can be changed.",
+"priority": "Highest",
+"created": "2024-02-17"
+},
+{
+"id": "B944693",
+"sourceKey": "KAFKA-16283",
+"summary": "RoundRobinPartitioner will only send to half of the partitions in a topic",
+"description": "When using `org.apache.kafka.clients.producer.RoundRobinPartitioner`, we expect data are sent to all partitions in round-robin manner. But we found there are only half of the partitions got the data. This causes half of the resources(storage, consumer...) are wasted.\n{code:java}\n> bin/kafka-topics.sh --create --topic quickstart-events4 --bootstrap-server localhost:9092 --partitions 2 \n\nCreated topic quickstart-events4.\n\n# send 1000 records to the topic, expecting 500 records in partition0, and 500 records in partition1\n> bin/kafka-producer-perf-test.sh --topic quickstart-events4 --num-records 1000 --record-size 1024 --throughput -1 --producer-props bootstrap.servers=localhost:9092 partitioner.class=org.apache.kafka.clients.producer.RoundRobinPartitioner\n\n1000 records sent, 6535.947712 records/sec (6.38 MB/sec), 2.88 ms avg latency, 121.00 ms max latency, 2 ms 50th, 7 ms 95th, 10 ms 99th, 121 ms 99.9th.\n\n> ls -al /tmp/kafka-logs/quickstart-events4-1\ntotal 24\ndrwxr-xr-x   7 lukchen  wheel       224  2 20 19:53 .\ndrwxr-xr-x  70 lukchen  wheel      2240  2 20 19:53 ..\n-rw-r--r--   1 lukchen  wheel  10485760  2 20 19:53 00000000000000000000.index\n-rw-r--r--   1 lukchen  wheel   1037819  2 20 19:53 00000000000000000000.log\n-rw-r--r--   1 lukchen  wheel  10485756  2 20 19:53 00000000000000000000.timeindex\n-rw-r--r--   1 lukchen  wheel         8  2 20 19:53 leader-epoch-checkpoint\n-rw-r--r--   1 lukchen  wheel        43  2 20 19:53 partition.metadata\n\n# No records in partition 1\n> ls",
+"priority": "Medium",
+"created": "2024-02-20"
+},
+{
+"id": "B952612",
+"sourceKey": "KAFKA-16284",
+"summary": "Performance regression in RocksDB",
+"description": "In benchmarks, we are noticing a performance regression in the performance of `RocksDBStore`.\n\nThe regression happens between those two commits:\n \n{code:java}\ntrunk - 70c8b8d0af - regressed - 2024-01-06T14:00:20Z\ntrunk - d5aa341a18 - not regressed - 2023-12-31T11:47:14Z\n{code}\n\nThe regression can be reproduced by the following test:\n \n{code:java}\npackage org.apache.kafka.streams.state.internals;\n\nimport org.apache.kafka.common.serialization.Serdes;\nimport org.apache.kafka.common.utils.Bytes;\nimport org.apache.kafka.streams.StreamsConfig;\nimport org.apache.kafka.streams.processor.StateStoreContext;\nimport org.apache.kafka.test.InternalMockProcessorContext;\nimport org.apache.kafka.test.MockRocksDbConfigSetter;\nimport org.apache.kafka.test.StreamsTestUtils;\nimport org.apache.kafka.test.TestUtils;\nimport org.junit.Before;\nimport org.junit.Test;\n\nimport java.io.File;\nimport java.nio.ByteBuffer;\nimport java.util.Properties;\n\npublic class RocksDBStorePerfTest {\n\n    InternalMockProcessorContext context;\n    RocksDBStore rocksDBStore;\n    final static String DB_NAME = \"db-name\";\n    final static String METRICS_SCOPE = \"metrics-scope\";\n\n    RocksDBStore getRocksDBStore() {\n        return new RocksDBStore(DB_NAME, METRICS_SCOPE);\n    }\n    @Before\n    public void setUp() {\n        final Properties props = StreamsTestUtils.getStreamsConfig();\n        props.put(StreamsConfig.ROCKSDB_CONFIG_SETTER_CLASS_CONFIG, MockRocksDbConfigSetter.class);\n        File dir = TestUtils.tempDirectory();\n",
+"priority": "Medium",
+"created": "2024-02-20"
+},
+{
+"id": "B031799",
+"sourceKey": "KAFKA-16294",
+"summary": "Add group protocol migration enabling config",
+"description": "The online upgrade is triggered when a consumer group heartbeat request is received in a classic group. The downgrade is triggered when any old protocol request is received in a consumer group. We only accept upgrade/downgrade if the corresponding group migration config policy is enabled.\n\nThis is the first part of the implementation of online group protocol migration, adding the kafka config group protocol migration. The config has four valid values – both(both upgrade and downgrade are allowed), upgrade(only upgrade is allowed), downgrade(only downgrade is allowed) and none(neither is allowed.).\n\nAt present the default value is NONE. When we start enabling the migration, we expect to set BOTH to default so that it's easier to roll back to the old protocol as a quick fix for anything wrong in the new protocol; when using consumer groups becomes default and the migration is near finished, we will set the default policy to UPGRADE to prevent unwanted downgrade causing too frequent migration. DOWNGRADE could be useful for revert or debug purposes.",
+"priority": "Medium",
+"created": "2024-02-21"
+},
+{
+"id": "B126827",
+"sourceKey": "KAFKA-16306",
+"summary": "GroupCoordinatorService logger is not configured",
+"description": "The GroupCoordinatorService constructor initializes with the wrong logger class:\n\n```\n\nGroupCoordinatorService(\nLogContext logContext,\nGroupCoordinatorConfig config,\nCoordinatorRuntime<GroupCoordinatorShard, Record> runtime,\nGroupCoordinatorMetrics groupCoordinatorMetrics\n) {\n    this.log = logContext.logger(CoordinatorLoader.class);\n    this.config = config;\n    this.runtime = runtime;\n    this.groupCoordinatorMetrics = groupCoordinatorMetrics;\n}\n\n```\n\nchange this to GroupCoordinatorService.class",
+"priority": "Low",
+"created": "2024-02-26"
+},
+{
+"id": "B348559",
+"sourceKey": "KAFKA-16334",
+"summary": "Remove Deprecated command line option from reset tool",
+"description": "--bootstrap-servers (plural) was deprecated in 3.4 release via [[link removed]",
+"priority": "Highest",
+"created": "2024-03-04"
+},
+{
+"id": "B451506",
+"sourceKey": "KAFKA-16347",
+"summary": "Bump ZooKeeper to 3.8.4",
+"description": "ZooKeeper 3.8.4 was released and contains a few CVE fixes: [link removed]\n\nWe should update 3.6, 3.7 and trunk to use this new ZooKeeper release.",
+"priority": "Medium",
+"created": "2024-03-06"
+},
+{
+"id": "B578210",
+"sourceKey": "KAFKA-16363",
+"summary": "Storage tool crashes if dir is unavailable",
+"description": "The storage tool crashes if one of the configured log directories is unavailable. \n\n \n{code:java}\nsh-4.4# ./bin/kafka-storage.sh format --ignore-formatted -t $KAFKA_CLUSTER_ID -c server.properties\n[2024-03-11 17:51:05,391] ERROR Error while reading meta.properties file /data/d2/meta.properties (org.apache.kafka.metadata.properties.MetaPropertiesEnsemble)\njava.nio.file.AccessDeniedException: /data/d2/meta.properties\n        at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:90)\n        at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)\n        at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)\n        at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:218)\n        at java.base/java.nio.file.Files.newByteChannel(Files.java:380)\n        at java.base/java.nio.file.Files.newByteChannel(Files.java:432)\n        at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:422)\n        at java.base/java.nio.file.Files.newInputStream(Files.java:160)\n        at org.apache.kafka.metadata.properties.PropertiesUtils.readPropertiesFile(PropertiesUtils.java:77)\n        at org.apache.kafka.metadata.properties.MetaPropertiesEnsemble$Loader.load(MetaPropertiesEnsemble.java:135)\n        at kafka.tools.StorageTool$.formatCommand(StorageTool.scala:431)\n        at kafka.tools.StorageTool$.main(StorageTool.scala:95)\n        at kafka.tools.Sto",
+"priority": "Medium",
+"created": "2024-03-11"
+},
+{
+"id": "B617805",
+"sourceKey": "KAFKA-16368",
+"summary": "Change constraints and default values for various configurations - part 1",
+"description": "This Jira is a parent item to track all the defaults and/or constraints that we would like to change with Kafka 4.0. This Jira will be associated with a KIP.\n\nCurrently, we are gathering feedback from the community on the configurations that don't have sane defaults.",
+"priority": "Medium",
+"created": "2024-03-13"
+},
+{
+"id": "B696995",
+"sourceKey": "KAFKA-16378",
+"summary": "Under tiered storage, deleting local logs does not free disk space",
+"description": "Of course, this is an occasional phenomenon, as long as the tiered storage topic triggered the deletion of the local log action, there is always the possibility of residual file references, but these files on the local disk is already impossible to find!\n\nI use the implementation as: [Aiven-Open/tiered-storage-for-apache-kafka: RemoteStorageManager for Apache Kafka® Tiered Storage (github.com)|[link removed]\n\nI also filed an issue in their community, which also contains a full description of the problem\n\n[Disk space not released · Issue #513 · Aiven-Open/tiered-storage-for-apache-kafka (github.com)|[link removed]\n\n!image-2024-03-15-09-33-13-903.png!\n\nYou can clearly see in this figure that the kafka log has already output the log of the operation that deleted the log, but the log is still referenced and the disk space has not been released",
+"priority": "Medium",
+"created": "2024-03-15"
+},
+{
+"id": "B784104",
+"sourceKey": "KAFKA-16389",
+"summary": "consumer_test.py’s test_valid_assignment fails with new consumer",
+"description": "The following error is reported when running the {{test_valid_assignment}} test from {{consumer_test.py}}:\n\n {code}\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.9/dist-packages/ducktape/tests/runner_client.py\", line 186, in _do_run\n    data = self.run_test()\n  File \"/usr/local/lib/python3.9/dist-packages/ducktape/tests/runner_client.py\", line 246, in run_test\n    return self.test_context.function(self.test)\n  File \"/usr/local/lib/python3.9/dist-packages/ducktape/mark/_mark.py\", line 433, in wrapper\n    return functools.partial(f, *args, **kwargs)(*w_args, **w_kwargs)\n  File \"/opt/kafka-dev/tests/kafkatest/tests/client/consumer_test.py\", line 584, in test_valid_assignment\n    wait_until(lambda: self.valid_assignment(self.TOPIC, self.NUM_PARTITIONS, consumer.current_assignment()),\n  File \"/usr/local/lib/python3.9/dist-packages/ducktape/utils/util.py\", line 58, in wait_until\n    raise TimeoutError(err_msg() if callable(err_msg) else err_msg) from last_exception\nducktape.errors.TimeoutError: expected valid assignments of 6 partitions when num_started 2: [('ducker@ducker05', []), ('ducker@ducker06', [])]\n{code}\n\nTo reproduce, create a system test suite file named {{test_valid_assignment.yml}} with these contents:\n\n{code:yaml}\nfailures:\n  - 'kafkatest/tests/client/consumer_test.py::AssignmentValidationTest.test_valid_assignment@{\"metadata_quorum\":\"ISOLATED_KRAFT\",\"use_new_coordinator\":true,\"group_protocol\":\"consumer\",\"group_remote_assignor\":\"range\"}'\n{code}\n\nTh",
+"priority": "Highest",
+"created": "2024-03-19"
+},
+{
+"id": "B831618",
+"sourceKey": "KAFKA-16395",
+"summary": "Producer should refresh metadata on a socket request timeout",
+"description": "I noticed in a set of producer logs that on a broker outage, we saw the following sequence of logs:\n\nGot error produce response with correlation id 1661616 on topic-partition topic-0, retrying (2147483646 attempts left). Error: REQUEST_TIMED_OUT. Error Message: Disconnected from node 0 due to timeout\n\nGot error produce response with correlation id 1662093 on topic-partition topic-0, retrying (2147483646 attempts left). Error: NOT_LEADER_OR_FOLLOWER\n\nReceived invalid metadata error in produce request on partition topic-0 due to org.apache.kafka.common.errors.NotLeaderOrFollowerException: For requests intended only for the leader, this error indicates that the broker is not the current leader. For requests intended for any replica, this error indicates that the broker is not a replica of the topic partition.. Going to request metadata update now\n\nthis implies we did not request metadata between our produce request attempts. This is a regression introduced by [link removed]",
+"priority": "High",
+"created": "2024-03-20"
+},
+{
+"id": "B863294",
+"sourceKey": "KAFKA-16399",
+"summary": "Add JBOD support in tiered storage",
+"description": "Add JBOD support in tiered storage\n\nCurrently, when JBOD is configured, the Tiered Storage feature is forced to be disabled. This Jira is to fix the gap. And why is that important? Because it doesn't make sense that to use Tiered Storage feature, users cannot use JBOD storage.",
+"priority": "Medium",
+"created": "2024-03-21"
+},
+{
+"id": "B910808",
+"sourceKey": "KAFKA-16405",
+"summary": "Mismatch assignment error when running consumer rolling upgrade system tests",
+"description": "relevant to [[link removed]\n\n \n\nWe are seeing:\n{code:java}\n================================================================================\nSESSION REPORT (ALL TESTS)\nducktape version: 0.11.4\nsession_id:       2024-03-21--001\nrun time:         3 minutes 24.632 seconds\ntests run:        7\npassed:           5\nflaky:            0\nfailed:           2\nignored:          0\n================================================================================\ntest_id:    kafkatest.tests.client.consumer_rolling_upgrade_test.ConsumerRollingUpgradeTest.rolling_update_test.metadata_quorum=COMBINED_KRAFT.use_new_coordinator=True.group_protocol=classic\nstatus:     PASS\nrun time:   24.599 seconds\n--------------------------------------------------------------------------------\ntest_id:    kafkatest.tests.client.consumer_rolling_upgrade_test.ConsumerRollingUpgradeTest.rolling_update_test.metadata_quorum=COMBINED_KRAFT.use_new_coordinator=True.group_protocol=consumer\nstatus:     FAIL\nrun time:   26.638 seconds\n\n\n    AssertionError(\"Mismatched assignment: {frozenset(), frozenset({TopicPartition(topic='test_topic', partition=3), TopicPartition(topic='test_topic', partition=0), TopicPartition(topic='test_topic', partition=1), TopicPartition(topic='test_topic', partition=2)})}\")\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.9/dist-packages/ducktape/tests/runner_client.py\", line 186, in _do_run\n    data = self.run_test()\n  File \"/usr/local/lib/python3.9/dist-packages/ducktape/tests/ru",
+"priority": "Highest",
+"created": "2024-03-22"
+},
+{
+"id": "B195889",
+"sourceKey": "KAFKA-16441",
+"summary": "Update streams_broker_down_resilience_test.py to support KIP-848’s group protocol config",
+"description": "This task is to update the test method(s) in {{streams_broker_down_resilience_test.py}} to support the {{group.protocol}} configuration introduced in [KIP-848|[link removed] by adding an optional {{group_protocol}} argument to the tests and matrixes.\n\nSee [issue] as an example of how the test parameters can be changed.",
+"priority": "Highest",
+"created": "2024-03-28"
+},
+{
+"id": "B282998",
+"sourceKey": "KAFKA-16452",
+"summary": "Bound highwatermark offset to range b/w local-log-start-offset and log-end-offset",
+"description": "The high watermark should not go below the local-log-start offset. If the high watermark is less than the local-log-start-offset, then the [UnifiedLog#fetchHighWatermarkMetadata|[link removed] method will throw the OFFSET_OUT_OF_RANGE error when it converts the offset to metadata. Once this error happens, the followers will receive out-of-range exceptions and the producers won't be able to produce messages since the leader cannot move the high watermark.\n\nThis issue can happen when the partition undergoes recovery due to corruption in the checkpoint file and it gets elected as leader before it gets a chance to update the HW from the previous leader.",
+"priority": "Medium",
+"created": "2024-03-31"
+},
+{
+"id": "B306755",
+"sourceKey": "KAFKA-16455",
+"summary": "Check partition exists before send reassignments to server in ReassignPartitionsCommand",
+"description": "Currently, when executing {{kafka-reassign-partitions.sh}} with the {{--execute}} option, if a partition number specified in the JSON file does not exist, this check occurs only when submitting the reassignments to {{alterPartitionReassignments}} on the server-side.\n\nWe can perform this check in advance before submitting the reassignments to the server side.\n\nFor example, suppose we have three brokers with IDs 1001, 1002, and 1003, and a topic named {{first_topic}} with only three partitions. And execute \n{code:bash}\nbin/kafka-reassign-partitions.sh \n  --bootstrap-server 192.168.0.128:9092 \n  --reassignment-json-file reassignment.json \n  --execute\n{code}\nWhere reassignment.json contains\n{code:json}\n{\n  \"version\": 1,\n  \"partitions\": [\n    {\n      \"topic\": \"first_topic\",\n      \"partition\": 20,\n      \"replicas\": [1002, 1001, 1003],\n      \"log_dirs\": [\"any\", \"any\", \"any\"]\n    }\n  ]\n}\n{code}\nThe console outputs\n{code:java}\nCurrent partition replica assignment\n\n{\"version\":1,\"partitions\":[]}\n\nSave this to use as the --reassignment-json-file option during rollback\nError reassigning partition(s):\nfirst_topic-20: The partition does not exist.\n{code}\nApart from the output {{\\{\"version\":1,\"partitions\":[]\\}}} which doesn't provide much help, the error {{first_topic-20: The partition does not exist.}} is reported back to the tool from the server-side, as mentioned earlier. This check could be moved earlier before sending reassignments to server side",
+"priority": "Low",
+"created": "2024-04-01"
+},
+{
+"id": "B322593",
+"sourceKey": "KAFKA-16457",
+"summary": "Useless import class",
+"description": "Useless import class in SslConfigs.java\n\n \n{code:java}\nimport org.apache.kafka.common.config.ConfigDef.Type;\n...\n\n.define(SslConfigs.SSL_KEYSTORE_KEY_CONFIG, Type.PASSWORD, null,  ConfigDef.Importance.HIGH, SslConfigs.SSL_KEYSTORE_KEY_DOC){code}",
+"priority": "Lowest",
+"created": "2024-04-02"
+},
+{
+"id": "B425540",
+"sourceKey": "KAFKA-16470",
+"summary": "kafka-dump-log --offsets-decoder should support new records",
+"description": "",
+"priority": "Medium",
+"created": "2024-04-04"
+},
+{
+"id": "B678948",
+"sourceKey": "KAFKA-16502",
+"summary": "Fix flaky EOSUncleanShutdownIntegrationTest#shouldWorkWithUncleanShutdownWipeOutStateStore",
+"description": "org.opentest4j.AssertionFailedError: Condition not met within timeout 15000. Expected ERROR state but driver is on RUNNING ==> expected: <true> but was: <false>\n\tat app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)\n\tat app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)\n\tat app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)\n\tat app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)\n\tat app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)\n\tat app//org.apache.kafka.test.TestUtils.lambda$waitForCondition$3(TestUtils.java:396)\n\tat app//org.apache.kafka.test.TestUtils.retryOnExceptionWithTimeout(TestUtils.java:444)\n\tat app//org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:393)\n\tat app//org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:377)\n\tat app//org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:350)\n\tat app//org.apache.kafka.streams.integration.EOSUncleanShutdownIntegrationTest.shouldWorkWithUncleanShutdownWipeOutStateStore(EOSUncleanShutdownIntegrationTest.java:169)\n\tat java.base@11.0.16.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base@11.0.16.1/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)\n\tat java.base@11.0.16.1/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base@11",
+"priority": "Medium",
+"created": "2024-04-10"
+},
+{
+"id": "B702705",
+"sourceKey": "KAFKA-16505",
+"summary": "KIP-1034: Dead letter queue in Kafka Streams",
+"description": "See KIP: KIP-1034: [link removed]",
+"priority": "Medium",
+"created": "2024-04-10"
+},
+{
+"id": "B726462",
+"sourceKey": "KAFKA-16508",
+"summary": "Infinite loop if output topic does not exisit",
+"description": "Kafka Streams supports `ProductionExceptionHandler` to drop records on error when writing into an output topic.\n\nHowever, if the output topic does not exist, the corresponding error cannot be skipped over because the handler is not called.\n\nThe issue is, that the producer internally retires to fetch the output topic metadata until it times out, an a `TimeoutException` (which is a `RetriableException`) is returned via the registered `Callback`. However, for `RetriableException` there is different code path and the `ProductionExceptionHandler` is not called.\n\nIn general, Kafka Streams correctly tries to handle as many errors a possible internally, and a `RetriableError` falls into this category (and thus there is no need to call the handler). However, for this particular case, just retrying does not solve the issue – it's unclear if throwing a retryable `TimeoutException` is actually the right thing to do for the Producer? Also not sure what the right way to address this ticket would be (currently, we cannot really detect this case, except if we would do some nasty error message String comparison what sounds hacky...)",
+"priority": "Medium",
+"created": "2024-04-10"
+},
+{
+"id": "B750219",
+"sourceKey": "KAFKA-16511",
+"summary": "Leaking tiered segments",
+"description": "I have some topics there were not written since a few days (having 12h retention) where some data remains on tiered storage (in our case S3) and they are never deleted.\n\n \n\nLooking at the log history, it appears that we never even tried to delete these segments:\n\nWhen looking at one of the non-leaking segment, I get the following interesting messages:\n\n \n{code:java}\n\"2024-04-02T10:30:45.265Z\",\"\"\"kafka\"\"\",\"\"\"10039\"\"\",\"[RemoteLogManager=10039 partition=5G8Ai8kBSwmQ3Ln4QRY5rA:topic1_3543-764] Deleted remote log segment RemoteLogSegmentId{topicIdPartition=5G8Ai8kBSwmQ3Ln4QRY5rA:topic1_3543-764, id=fqGng3UURCG3-v4lETeLKQ} due to leader-epoch-cache truncation. Current earliest-epoch-entry: EpochEntry(epoch=8, startOffset=2980106), segment-end-offset: 2976819 and segment-epochs: [5]\"\n\"2024-04-02T10:30:45.242Z\",\"\"\"kafka\"\"\",\"\"\"10039\"\"\",\"Deleting log segment data for completed successfully RemoteLogSegmentMetadata{remoteLogSegmentId=RemoteLogSegmentId\n{topicIdPartition=5G8Ai8kBSwmQ3Ln4QRY5rA:topic1_3543-764, id=fqGng3UURCG3-v4lETeLKQ}\n, startOffset=2968418, endOffset=2976819, brokerId=10029, maxTimestampMs=1712009754536, eventTimestampMs=1712013411147, segmentLeaderEpochs={5=2968418}, segmentSizeInBytes=536351075, customMetadata=Optional.empty, state=COPY_SEGMENT_FINISHED}\"\n\"2024-04-02T10:30:45.144Z\",\"\"\"kafka\"\"\",\"\"\"10039\"\"\",\"Deleting log segment data for RemoteLogSegmentMetadata{remoteLogSegmentId=RemoteLogSegmentId\n{topicIdPartition=5G8Ai8kBSwmQ3Ln4QRY5rA:topic1_3543-764, id=fqGng3UUR",
+"priority": "Medium",
+"created": "2024-04-11"
+},
+{
+"id": "B773976",
+"sourceKey": "KAFKA-16514",
+"summary": "Kafka Streams: stream.close(CloseOptions) does not respect options.leaveGroup flag.",
+"description": "Working with Kafka Streams 3.7.0, but may affect earlier versions as well.\n\nWhen attempting to shutdown a streams application and leave the associated consumer group, the supplied `leaveGroup` option seems to have no effect. Sample code:\n{code:java}\nCloseOptions options = new CloseOptions().leaveGroup(true);\nstream.close(options);{code}\nThe expected behavior here is that the group member would shutdown and leave the group, immediately triggering a consumer group rebalance. In practice, the rebalance happens after the appropriate timeout configuration has expired.\n\nI understand the default behavior in that there is an assumption that any associated StateStores would be persisted to disk and that in the case of a rolling restart/deployment, the rebalance delay may be preferable. However, in our application we are using in-memory state stores and standby replicas. There is no benefit in delaying the rebalance in this setup and we are in need of a way to force a member to leave the group when shutting down.\n\nThe workaround we found is to set an undocumented internal StreamConfig to enforce this behavior:\n{code:java}\nprops.put(\"internal.leave.group.on.close\", true);\n{code}\nTo state the obvious, this is less than ideal.\n\nAdditional configuration details:\n{code:java}\nProperties props = new Properties();\nprops.put(StreamsConfig.APPLICATION_ID_CONFIG, \"someApplicationId\");\nprops.put(\n        StreamsConfig.BOOTSTRAP_SERVERS_CONFIG,\n        \"localhost:9092,localhost:9093,localhost:9094\"",
+"priority": "Low",
+"created": "2024-04-11"
+},
+{
+"id": "B884842",
+"sourceKey": "KAFKA-16528",
+"summary": "Reset member heartbeat interval when request sent",
+"description": "Member should reset the heartbeat timer when the request is sent, rather than when a response is received. This aims to ensure that we don't add-up to interval any delay there might be in a response. With this, we better respect the contract of members sending HB on the interval to remain in the group, and avoid potential unwanted rebalances.   \n\nNote that there is already a logic in place to avoid sending a request if a response hasn't been received. So that will ensure that, even with the reset of the interval on the send,  the next HB will only be sent as when the response is received. (Will be sent out on the next poll of the HB manager, and respecting the minimal backoff for sending consecutive requests). This will btw be consistent with how the interval timing & in-flights is handled for auto-commits.",
+"priority": "Medium",
+"created": "2024-04-11"
+},
+{
+"id": "B892761",
+"sourceKey": "KAFKA-16529",
+"summary": "Response handling and request sending for KRaft RPCs",
+"description": "Implement response handling and request sending for the following RPCs:\n # Vote\n # BeginQuorumEpoch\n # EndQuorumEpoch\n # Fetch\n # FetchSnapshot\n\nWhen loading the leader from the quorum-state file don't assume that the leader is in the voter set.",
+"priority": "Medium",
+"created": "2024-04-11"
+},
+{
+"id": "B964032",
+"sourceKey": "KAFKA-16538",
+"summary": "Support UpdateFeatures for kraft.version so we can go from static quorums to dynamic",
+"description": "Should:\n # Route request to cluster metadata kraft client.\n # KRaft leader should check the supported version of all voters and observers\n ## voter information comes from VoterSet\n ## observer information is push down to kraft by the metadata controller\n # Persist both the kraft.version and voter set in one control batch\n\nWe need to allow for the kraft.version to succeed while the metadata controller changes may fail. This is needed because there will be two batches for this updates. One control record batch which includes kraft.version and voter set, and one metadata batch which includes the feature records.\n\n \n\nThis change should also improve the handling of UpdateVoter to allow the request when the kraft.version is 0.",
+"priority": "Highest",
+"created": "2024-04-11"
+},
+{
+"id": "B185761",
+"sourceKey": "KAFKA-16566",
+"summary": "Update consumer static membership fencing system test to support new protocol",
+"description": "consumer_test.py contains OffsetValidationTest.test_fencing_static_consumer that verifies the sequence in which static members join a group when using conflicting instance id. This behaviour is different in the classic and consumer protocol, so the tests should be updated to set the right expectations when running with the new consumer protocol. Note that what the tests covers (params, setup), apply to both protocols. It is the expected results that are not the same. \n\nWhen conflicts between static members joining a group:\n\nClassic protocol: all members join the group with the same group instance id, and then the first one will eventually receive a HB error with FencedInstanceIdException\n\nConsumer protocol: new member with an instance Id already in use is not able to join, receiving an UnreleasedInstanceIdException in the response to the HB to join the group.",
+"priority": "Medium",
+"created": "2024-04-16"
+},
+{
+"id": "B225356",
+"sourceKey": "KAFKA-16571",
+"summary": "reassign_partitions_test.bounce_brokers should wait for messages to be sent to every partition",
+"description": "This particular system test tries to bounce brokers while produce is ongoing. The test also has rf=3 and min.isr=3 configured, so if any brokers are bounced before records are produced to every partition, it is possible to run into OutOfOrderSequence exceptions similar to what is described in [link removed]\n\nWhen running the produce_consume_validate for the reassign_partitions_test, instead of waiting for 5 acked messages, we should wait for messages to be acked on the full set of partitions.",
+"priority": "Medium",
+"created": "2024-04-16"
+},
+{
+"id": "B367898",
+"sourceKey": "KAFKA-16589",
+"summary": "Consider removing `ClusterInstance#createAdminClient` since callers are not sure whether they need to call close",
+"description": "Sometimes we close the admin created by `createAdminClient`, and sometimes we don't. That is not a true problem since the `ClusterInstance` will call `close` when stopping.\n\nHowever, that cause a lot of inconsistent code, and in fact it does not save much time since creating a Admin is not a hard work. We can get `bootstrapServers` and `bootstrapControllers` from `ClusterInstance` easily.\n\n \n{code:java}\n// before\ntry (Admin admin = cluster.createAdminClient()) { }\n\n// after v0\ntry (Admin admin = Admin.create(Collections.singletonMap(\n        CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, cluster.bootstrapServers()))) {}\n\n{code}\nPersonally, the `after` version is not verbose, but we can have alternatives: `Map<String, Object> clientConfigs`.\n\n \n{code:java}\n// after v1\ntry (Admin admin = Admin.create(cluster.clientConfigs())) {}{code}",
+"priority": "Low",
+"created": "2024-04-19"
+},
+{
+"id": "B391655",
+"sourceKey": "KAFKA-16592",
+"summary": "ConfigKey constructor update can break clients using it",
+"description": "In [[issue]|[link removed] the constructor of ConfigDef.ConfigKey was updated to add a new argument called {*}alternativeString{*}. As part of the PR, new *define* methods were also added which makes sense. However, since the constructor of *ConfigDef.ConfigKey* itself can be used directly by other clients which import the dependency, this can break all clients who were using the older constructor w/o the *alternativeString* argument. \n\nI bumped into this when I was testing the[kafka-connect-redis|[[link removed] connector. It starts up correctly against the official 3.7 release, but fails with the following error when run against a 3.8 snapshot\n\n \n\n \n{code:java}\nCaused by: java.lang.NoSuchMethodError: org.apache.kafka.common.config.ConfigDef$ConfigKey.<init>(Ljava/lang/String;Lorg/apache/kafka/common/config/ConfigDef$Type;Ljava/lang/Object;Lorg/apache/kafka/common/config/ConfigDef$Validator;Lorg/apache/kafka/common/config/ConfigDef$Importance;Ljava/lang/String;Ljava/lang/String;ILorg/apache/kafka/common/config/ConfigDef$Width;Ljava/lang/String;Ljava/util/List;Lorg/apache/kafka/common/config/ConfigDef$Recommender;Z)V\n at com.github.jcustenborder.kafka.connect.utils.config.ConfigKeyBuilder.build(ConfigKeyBuilder.java:62)\n at com.github.jcustenborder.kafka.connect.redis.RedisConnectorConfig.config(RedisConnectorConfig.java:133)\n at com.github.jcustenborder.kafka.connect.redis.RedisSinkConnectorConfig.config(RedisSinkConnectorConfig.java:46)\n at com.github.jcustenborder.kafka.co",
+"priority": "Medium",
+"created": "2024-04-20"
+},
+{
+"id": "B431250",
+"sourceKey": "KAFKA-16597",
+"summary": "Flaky test - org.apache.kafka.streams.integration.StoreQueryIntegrationTest.shouldQuerySpecificStalePartitionStoresMultiStreamThreads()",
+"description": "org.apache.kafka.streams.integration.StoreQueryIntegrationTest.shouldQuerySpecificStalePartitionStoresMultiStreamThreads() failed with:\n{code:java}\nError\n\norg.apache.kafka.streams.errors.InvalidStateStorePartitionException: The specified partition 1 for store source-table does not exist.\n\nStacktrace\n\norg.apache.kafka.streams.errors.InvalidStateStorePartitionException: The specified partition 1 for store source-table does not exist.\tat app//org.apache.kafka.streams.state.internals.WrappingStoreProvider.stores(WrappingStoreProvider.java:63)\tat app//org.apache.kafka.streams.state.internals.CompositeReadOnlyKeyValueStore.get(CompositeReadOnlyKeyValueStore.java:53)\tat app//org.apache.kafka.streams.integration.StoreQueryIntegrationTest.shouldQuerySpecificStalePartitionStoresMultiStreamThreads(StoreQueryIntegrationTest.java:411) {code}\n \n\n[link removed]",
+"priority": "Low",
+"created": "2024-04-22"
+},
+{
+"id": "B510440",
+"sourceKey": "KAFKA-16607",
+"summary": "Have metrics implementation include the new state",
+"description": "KafkaRaftMetrics exposes a current-state metric that needs to be updated to include the prospective state.",
+"priority": "Medium",
+"created": "2024-04-23"
+},
+{
+"id": "B597549",
+"sourceKey": "KAFKA-16618",
+"summary": "Update the RPC for ConsumerGroupHeartbeatRequest and ConsumerGroupHeartbeatResponse",
+"description": "",
+"priority": "Medium",
+"created": "2024-04-25"
+},
+{
+"id": "B819281",
+"sourceKey": "KAFKA-16646",
+"summary": "Consider only running the CVE scanner action on apache/kafka and not in forks",
+"description": "Currently the CVE scanner action is failing due to CVEs in the base image. It seems that anybody that has a fork is getting daily emails about it.",
+"priority": "Medium",
+"created": "2024-04-30"
+},
+{
+"id": "B898471",
+"sourceKey": "KAFKA-16656",
+"summary": "Using a custom replication.policy.separator with DefaultReplicationPolicy",
+"description": "Hi,\n\nIn the case of bidirectional replication using mm2, when we tried using a custom replication.policy.separator( ex: \"-\") with DefaultReplicationPolicy , we see cyclic replication of topics. Could you confirm whether it's mandatory to use a CustomReplicationPolicy whenever we want to use a separator other than a \".\" ?\n\nRegards, \nLenin",
+"priority": "Medium",
+"created": "2024-05-02"
+},
+{
+"id": "B906390",
+"sourceKey": "KAFKA-16657",
+"summary": "KIP-848 does not work well on Zookeeper Mode",
+"description": "Hi, Kafka Team.\n\nI am testing the new rebalance protocol of KIP-848. It seems that the KIP-848 protocol works well in KRaft mode. However, KIP-848 protocol does not work well in `Zookeeper` mode. \n\n \n\nI have created two versions of docker-compose files for Zookeeper Mode and KRaft Mode. And I tested KIP-848 using the same consumer code and settings.\n\n \n\nIn KRaft Mode, the consumer received the assignment correctly. However, an error occurred in Zookeeper Mode.\n\n \n\n*Is KIP-848 supported in Zookeeper mode? or only KRaft is supported?* \n\n \n\nFYI, This is the code I used.\n * ZK docker-compose: [link removed]\n * ZK Result: [link removed]\n * KRaft docker-compose:  [link removed]\n * KRaft Result: [link removed]\n * Consumer code: [link removed]",
+"priority": "Medium",
+"created": "2024-05-02"
+},
+{
+"id": "B930147",
+"sourceKey": "KAFKA-16660",
+"summary": "reduce the check interval to speedup DelegationTokenRequestsTest",
+"description": "the check interval is 1 minute ([link removed] and `DelegationTokenRequestsTest` waits 2 minutes before running the check ([link removed] ...",
+"priority": "Low",
+"created": "2024-05-03"
+},
+{
+"id": "B969742",
+"sourceKey": "KAFKA-16665",
+"summary": "Fail to get partition's position from within onPartitionsAssigned callback in new consumer",
+"description": "If we attempt to call consumer.position(tp) from within the onPartitionsAssigned callback, the new consumer fails with a TimeoutException. The expectation is that we should be able to retrieve the position of newly assigned partitions, as it happens with the legacy consumer, that allows this call. This is actually used from places within Kafka itself (ex. Connect [WorkerSinkTask|[link removed] \n\nThe failure in the new consumer is because the partitions that are assigned but awaiting the onPartitionsAssigned callback, are excluded from the list of partitions that should initialize. We should allow the partitions to initialize their positions, without allowing to fetch data from them (which is already achieve based on the isFetchable flag in the subscription state).\n\nNote that a partition position can be updated from 2 places: call to consumer.position or call to consumer.poll. Both will attempt to `updateFetchPositions` if there is no valid position yet, but even after having a valid position after those calls, the partition will remain non-fetchable until the onPartitionsAssigned callback completes (fetchable considers that the partitions has a valid position AND is not awaiting the callback)",
+"priority": "Medium",
+"created": "2024-05-03"
+},
+{
+"id": "B096443",
+"sourceKey": "KAFKA-16681",
+"summary": "Rewrite MiniKDC by Java",
+"description": "Noted:\n # we need to move it from scala folder to java folder\n # don't change the package name since system tests requires it",
+"priority": "Medium",
+"created": "2024-05-07"
+},
+{
+"id": "B104362",
+"sourceKey": "KAFKA-16682",
+"summary": "Rewrite JassTestUtils by Java",
+"description": "as title\n\none more thing is that we should change the package name from kafka.utils to kafka.security",
+"priority": "Low",
+"created": "2024-05-07"
+},
+{
+"id": "B112281",
+"sourceKey": "KAFKA-16683",
+"summary": "Extract security-related helpers from scala.TestUtils to java class",
+"description": "We can merge them into `JaasTestUtils and then rename `JaasTestUtils` to `SecurityTestUtils.",
+"priority": "Low",
+"created": "2024-05-07"
+},
+{
+"id": "B136038",
+"sourceKey": "KAFKA-16686",
+"summary": "Flakey tests in TopicBasedRemoteLogMetadataManagerTest",
+"description": "Tests in {{TopicBasedRemoteLogMetadataManagerTest}} flake because {{waitUntilConsumerCatchesUp}} may return before all expected metadata is caught up.\n\nFlakyness report [here|[link removed]",
+"priority": "Medium",
+"created": "2024-05-07"
+},
+{
+"id": "B183552",
+"sourceKey": "KAFKA-16692",
+"summary": "InvalidRequestException: ADD_PARTITIONS_TO_TXN with version 4 which is not enabled when upgrading from kafka 3.5 to 3.6",
+"description": "We have a kafka cluster running on version 3.5.2 that we are upgrading to 3.6.1. This cluster has a lot of clients with exactly one semantics enabled and hence creating transactions. As we replaced brokers with the new binaries, we observed lots of clients in the cluster experiencing the following error:\n{code:java}\n2024-05-07T09:08:10.039Z \"tid\": \"\" -- [Producer clientId=<client>, transactionalId=<transactionalId>] Got error produce response with correlation id 6402937 on topic-partition <topic-partition>, retrying (2147483512 attempts left). Error: NETWORK_EXCEPTION. Error Message: The server disconnected before a response was received.{code}\nOn inspecting the broker, we saw the following errors on brokers still running Kafka version 3.5.2:\n\n \n{code:java}\nmessage:     \nClosing socket for <ChannelId> because of error\nexception_exception_class:    \norg.apache.kafka.common.errors.InvalidRequestException\nexception_exception_message:    \nReceived request api key ADD_PARTITIONS_TO_TXN with version 4 which is not enabled\nexception_stacktrace:    \norg.apache.kafka.common.errors.InvalidRequestException: Received request api key ADD_PARTITIONS_TO_TXN with version 4 which is not enabled\n{code}\nOn the new brokers running 3.6.1 we saw the following errors:\n\n \n{code:java}\n[AddPartitionsToTxnSenderThread-1055]: AddPartitionsToTxnRequest failed for node 1043 with a network exception.{code}\n \n\nI can also see this :\n{code:java}\n[AddPartitionsToTxnManager broker=1055]Cancelled in-flight ADD_P",
+"priority": "Medium",
+"created": "2024-05-08"
+},
+{
+"id": "B246904",
+"sourceKey": "KAFKA-16700",
+"summary": "Kafka Streams: possible message loss on KTable-KTable FK Left Join",
+"description": "We are experiencing significant, yet intermittent / non-deterministic / unexplainable message loss on a Kafka Streams topology while performing a *KTable-KTable* {*}FK Left Join{*}.\n\nAssume the following snippet:\n{code:java}\nstreamsBuilder\n    .table(\n        folderTopicName,\n        Consumed.with(\n            folderKeySerde,\n            folderSerde))\n        .leftJoin(\n            agencies, // KTable<AgencyId, AggregateAgency>\n            Folder::agencyIdValue,\n            AggregateFolder::new,\n            TableJoined.as(\"folder-to-agency\"),\n            Materialized\n                .as(\"folder-to-agency-materialized\")\n                .withKeySerde(folderKeySerde)\n                .withValueSerde(aggregateFolderSerde))\n        .leftJoin(\n            documents,\n{code}\nThe setup is as follows:\n\nA Debezium Connector for PostgreSQL streams database changes into various Kafka topics. A series of Quarkus Kafka Streams applications then performs aggregation operations on those topics to create index documents later to be sent into an OpenSearch system.\n\nWhen firing up the Kafka Streams infrastructure to work on initially populated Kafka Topics (i.e. a snapshot of all relevant table data has been streamed to Kafka), the above shown KTable-KTable FK Left Join seems to produce message loss on the first of a series of FK Left Joins; the right hand {{KTable<AgencyId, AggregateAgency>}} is consumed from an aggregated topic fed from another Kafka Streams topology / application.\n\nOn a (heavi",
+"priority": "Medium",
+"created": "2024-05-10"
+},
+{
+"id": "B262742",
+"sourceKey": "KAFKA-16702",
+"summary": "KafkaLog4jAppenderTest leaks producer instances",
+"description": "The KafkaLog4jAppenderTest has the method getLog4jConfigWithRealProducer which naturally creates a real producer. This appender is never cleaned up within the test, so the producer is leaked.",
+"priority": "Low",
+"created": "2024-05-10"
+},
+{
+"id": "B484474",
+"sourceKey": "KAFKA-16730",
+"summary": "Initial code for share-group consumer",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B492393",
+"sourceKey": "KAFKA-16731",
+"summary": "Support for share-group-metrics in the broker",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B500312",
+"sourceKey": "KAFKA-16732",
+"summary": "Investigate missing values for share-coordinator-metrics and share-group-metrics in the broker",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B524069",
+"sourceKey": "KAFKA-16735",
+"summary": "Deprecate offsets.commit.required.acks in 3.8",
+"description": "",
+"priority": "Highest",
+"created": "2024-05-13"
+},
+{
+"id": "B571583",
+"sourceKey": "KAFKA-16741",
+"summary": "Add ShareGroupHeartbeat API support in GroupCoordinator",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B595340",
+"sourceKey": "KAFKA-16744",
+"summary": "Add support for share group describe in KafkaApis",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B603259",
+"sourceKey": "KAFKA-16745",
+"summary": "Add support for share fetch request in KafkaApis",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B674530",
+"sourceKey": "KAFKA-16754",
+"summary": "Implement release acquired records functionality in SharePartition",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B690368",
+"sourceKey": "KAFKA-16756",
+"summary": "Implement max delivery count functionality in SharePartition",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B698287",
+"sourceKey": "KAFKA-16757",
+"summary": "Fix broker re-registration issues around MV 3.7-IV2",
+"description": "When upgrading from a MetadataVersion older than 3.7-IV2, we need to resend the broker registration, so that the controller can record the storage directories. The current code for doing this has several problems, however. One is that it tends to trigger even in cases where we don't actually need it. Another is that when re-registering the broker, the broker is marked as fenced.\n\nThis PR moves the handling of the re-registration case out of BrokerMetadataPublisher and into BrokerRegistrationTracker. The re-registration code there will only trigger in the case where the broker sees an existing registration for itself with no directories set. This is much more targetted than the original code.\n\nAdditionally, in ClusterControlManager, when re-registering the same broker, we now preserve its fencing and shutdown state, rather than clearing those. (There isn't any good reason re-registering the same broker should clear these things... this was purely an oversight.) Note that we can tell the broker is \"the same\" because it has the same IncarnationId.",
+"priority": "Medium",
+"created": "2024-05-13"
+},
+{
+"id": "B706206",
+"sourceKey": "KAFKA-16758",
+"summary": "Extend Consumer#close with option to leave the group or not",
+"description": "See comments on [link removed] for the full context.\n\nEssentially we would get rid of the \"internal.leave.group.on.close\" config that is used as a backdoor by Kafka Streams right now to prevent closed consumers from leaving the group, thus reducing unnecessary task movements after a simple bounce. \n\nThis would be replaced by an actual public API that would allow the caller to opt in or out to the LeaveGroup when close is called. This would be similar to the KafkaStreams#close(CloseOptions) API, and in fact would be how that API will be implemented (since it only works for static groups at the moment as noted in [issue] )\n\nThis has several benefits over the current situation:\n # It allows plain consumer apps to opt-out of leaving the group when closed, which is currently not possible through any public API (only an internal backdoor config)\n # It enables the caller to dynamically select the appropriate action depending on why the client is being closed – for example, you would not want the consumer to leave the group during a simple restart, but would want it to leave the group when shutting down the app or if scaling down the node. This is not possible today, even with the internal config, since configs are immutable\n # It can be leveraged to \"fix\" the KafkaStreams#close(closeOptions) API so that the user's choice to leave the group during close will be respected for non-static members",
+"priority": "Medium",
+"created": "2024-05-14"
+},
+{
+"id": "B729963",
+"sourceKey": "KAFKA-16761",
+"summary": "ZkClusterInstance#start does not create ClusterConfigurableIntegrationHarness",
+"description": "[[link removed]\n\n`ClusterConfigurableIntegrationHarness` is created only in \"beforeEach\" phase, and that makes `ZkClusterInstance#start` does not work as it could cause NPE.",
+"priority": "Low",
+"created": "2024-05-14"
+},
+{
+"id": "B761639",
+"sourceKey": "KAFKA-16765",
+"summary": "NioEchoServer leaks accepted SocketChannel instances due to race condition",
+"description": "The NioEchoServer has an AcceptorThread that calls accept() to open new SocketChannel instances and insert them into the `newChannels` List, and a main thread that drains the `newChannels` List and moves them to the `socketChannels` List.\n\nDuring shutdown, the serverSocketChannel is closed, which causes both threads to exit their while loops. It is possible for the NioEchoServer main thread to sense the serverSocketChannel close and terminate before the Acceptor thread does, and for the Acceptor thread to put a SocketChannel in `newChannels` before terminating. This instance is never closed by either thread, because it is never moved to `socketChannels`.\n\nA precise execution order that has this leak is:\n1. NioEchoServer thread locks `newChannels`.\n2. Acceptor thread accept() completes, and the SocketChannel is created\n3. Acceptor thread blocks waiting for the `newChannels` lock\n4. NioEchoServer thread releases the `newChannels` lock and does some processing\n5. NioEchoServer#close() is called, which closes the serverSocketChannel\n6. NioEchoServer thread checks serverSocketChannel.isOpen() and then terminates\n7. Acceptor thread acquires the `newChannels` lock and adds the SocketChannel to `newChannels`.\n8. Acceptor thread checks serverSocketChannel.isOpen() and then terminates.\n9. NioEchoServer#close() stops blocking now that both other threads have terminated.\n\nThe end result is that the leaked socket is left open in the `newChannels` list at the end of close(), which is incor",
+"priority": "Low",
+"created": "2024-05-14"
+},
+{
+"id": "B769558",
+"sourceKey": "KAFKA-16766",
+"summary": "New consumer offsetsForTimes timeout exception has wrong message",
+"description": "If a call to consumer.offsetsForTimes times out, the new AsyncKafkaConsumer will throw a org.apache.kafka.common.errors.TimeoutException as expected, but with the following as message: \"java.util.concurrent.TimeoutException\".\n\nWe should provide a clearer message, and I would even say we keep the same message that the LegacyConsumer shows in this case, ex: \"Failed to get offsets by times in 60000ms\".\n\nTo fix this we should consider catching the timeout exception in the consumer when offsetsForTimes result times out ([here|[link removed] and propagate it with the message specific to offsetsForTimes.\n\nSame situation exists for beginningOffsets and endOffsets. All 3 funcs show the same timeout message in the LegacyConsumer (defined [here|[link removed] but do not have a clear message in the Async, so we should fix them all 3.\n\nWith the fix, we should write tests for each func, like the ones defined for the Legacy Consumer ([here|[link removed] Note that we would need different tests, added to AsyncKafkaConsumerTest, given that the AsyncKafkaConsumer issues a FindCoordinator request in this case (on manager poll), but the LegacyKafkaConsumer does not, so it does not account for that when matching requests/responses in the current tests.",
+"priority": "Medium",
+"created": "2024-05-14"
+},
+{
+"id": "B864586",
+"sourceKey": "KAFKA-16778",
+"summary": "AsyncKafkaConsumer fetcher might occasionally try to fetch to a revoked partition",
+"description": "{code:java}\njava.lang.IllegalStateException: No current assignment for partition output-topic-26\n    at org.apache.kafka.clients.consumer.internals.SubscriptionState.assignedState(SubscriptionState.java:369)\n    at org.apache.kafka.clients.consumer.internals.SubscriptionState.position(SubscriptionState.java:542)\n    at org.apache.kafka.clients.consumer.internals.AbstractFetch.prepareFetchRequests(AbstractFetch.java:411)\n    at org.apache.kafka.clients.consumer.internals.FetchRequestManager.poll(FetchRequestManager.java:74)\n    at org.apache.kafka.clients.consumer.internals.ConsumerNetworkThread.lambda$new$2(ConsumerNetworkThread.java:159)\n    at org.apache.kafka.clients.consumer.internals.ConsumerNetworkThread.lambda$runOnce$0(ConsumerNetworkThread.java:143)\n    at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)\n    at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)\n    at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)\n    at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1625)\n    at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)\n    at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)\n    at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)\n    at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)\n  ",
+"priority": "Medium",
+"created": "2024-05-15"
+},
+{
+"id": "B880424",
+"sourceKey": "KAFKA-16780",
+"summary": "Txn consumer exerts pressure on remote storage when collecting aborted transactions",
+"description": "h3. Logic to read aborted txns:\n # When the consumer enables isolation_level as {{READ_COMMITTED}} and reads a non-txn topic, then the broker has to [traverse|[link removed] all the local log segments to collect the aborted transactions since there won't be any entry in the transaction index.\n # The same [logic|[link removed] is applied while reading from remote storage. In this case, when the FETCH request is reading data from the first remote log segment, then it has to fetch the transaction indexes of all the remaining remote-log segments, and then the call lands to the local-log segments before responding to the FETCH request which increases the time taken to serve the requests.\n\nThe [EoS Abort Index|[link removed] design doc explains how the transaction index file filters out the aborted transaction records.\n\nThe issue is when consumers are enabled with the {{READ_COMMITTED}} isolation level but read the non-txn topics. If the topic is enabled with the transaction, then we expect the transaction to either commit/rollback within 15 minutes (default transaction.max.timeout.ms = 15 mins), possibly we may have to search only a few remote log segments to collect the aborted txns.",
+"priority": "Medium",
+"created": "2024-05-16"
+},
+{
+"id": "B912100",
+"sourceKey": "KAFKA-16784",
+"summary": "Migrate TopicBasedRemoteLogMetadataManagerMultipleSubscriptionsTest to new test infra",
+"description": "as title",
+"priority": "Low",
+"created": "2024-05-16"
+},
+{
+"id": "B967533",
+"sourceKey": "KAFKA-16791",
+"summary": "Add thread detection to ClusterTestExtensions",
+"description": "-`ClusterTestExtensions` should implement `BeforeAllCallback` and `AfterAllCallback` by `TestUtils.verifyNoUnexpectedThreads`-\n\n-We can leverage `BeforeEachCallback`/`AfterEachCallback` to implement new AfterEachCallback instead of `verifyNoUnexpectedThreads`. Notice the new thread detection should avoid cascading failure - the thread leak should make specific test case (rather than all subsequent test cases) fail-\n\n`ClusterTestExtensions` should implement `BeforeAllCallback` and `AfterAllCallback` to check the thread leak for each \"test case\"",
+"priority": "Low",
+"created": "2024-05-17"
+},
+{
+"id": "B991290",
+"sourceKey": "KAFKA-16794",
+"summary": "Can't open videos in streams documentation",
+"description": "Can't open videos in page [[link removed]\n\nOpen console in chrome browser and it shows error message:\n\n{{Refused to frame '[link removed] because it violates the following Content Security Policy directive: \"frame-src 'self'\".}}",
+"priority": "Low",
+"created": "2024-05-19"
+},
+{
+"id": "B022963",
+"sourceKey": "KAFKA-16798",
+"summary": "Mirrormaker2 dedicated mode - sync.group.offsets.interval not working",
+"description": "Single instance MirrorMaker2 in dedicated mode, active passive replication logic.\n\nsync.group.offsets.interval.seconds=2 configuration is enabled and active\n{noformat}\n[root@xxxxx-xxxxxxxxx ~]# docker logs cc-mm 2>&1 -f | grep -i \"auto.commit.interval\\|checkpoint.interval\\|consumer.commit.interval\\|sync.topics.interval\\|sync.group.offsets.interval\\|offset-syncs.interval.seconds                                 \"\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        sync.group.offsets.interval.seconds = 2\n        sync.group.offsets.interval.seconds = 2\n        auto.commit.interval.ms = 5000\n        sync.group.offsets.interval.seconds = 2\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        sync.group.offsets.interval.seconds = 2\n        auto.commit.interval.ms = 5000\n        auto.commit.interval.ms = 5000\n        sync.group.offsets.interval.seconds = 2\n        sync.group.offsets.interval.seconds = 2\n        auto.commit.interval.ms = 5000\n{noformat}\nbut is not working, the commit of offsets happens *always every 60 seconds* as you c",
+"priority": "Medium",
+"created": "2024-05-20"
+},
+{
+"id": "B078396",
+"sourceKey": "KAFKA-16805",
+"summary": "Stop using a ClosureBackedAction to configure Spotbugs reports",
+"description": "The org.gradle.util.ClosureBackedAction type has been deprecated.    \nThis is scheduled to be removed in Gradle 9.0.    \n[Documentation|[link removed]    \n1 usage    \n[[link removed]",
+"priority": "Medium",
+"created": "2024-05-20"
+},
+{
+"id": "B110072",
+"sourceKey": "KAFKA-16809",
+"summary": "Run javadoc build in CI",
+"description": "The `javadoc` target isn't run during CI builds, allowing for errors in javadocs to leak in.\n\nInstead, we can include javadoc like checkstyle, spotbugs, and import control as a pre-test step, to ensure that PRs aren't causing javadoc build regressions.",
+"priority": "Low",
+"created": "2024-05-21"
+},
+{
+"id": "B133829",
+"sourceKey": "KAFKA-16812",
+"summary": "The tools-related tests are slow",
+"description": "see [link removed]\n\nMaybe we run too many cluster types (5), and we can remove some unrelated types for those tests.",
+"priority": "Low",
+"created": "2024-05-22"
+},
+{
+"id": "B149667",
+"sourceKey": "KAFKA-16814",
+"summary": "KRaft broker cannot startup when `partition.metadata` is missing",
+"description": "When starting up kafka logManager, we'll check stray replicas to avoid some corner cases. But this check might cause broker unable to startup if `partition.metadata` is missing because when startup kafka, we load log from file, and the topicId of the log is coming from `partition.metadata` file. So, if `partition.metadata` is missing, the topicId will be None, and the `LogManager#isStrayKraftReplica` will fail with no topicID error.\n\nThe `partition.metadata` missing could be some storage failure, or another possible path is unclean shutdown after topic is created in the replica, but before data is flushed into `partition.metadata` file. This is possible because we do the flush in async way [here|[link removed]\n\n \n\n \n{code:java}\nERROR Encountered fatal fault: Error starting LogManager (org.apache.kafka.server.fault.ProcessTerminatingFaultHandler)\njava.lang.RuntimeException: The log dir Log(dir=/tmp/kraft-broker-logs/quickstart-events-0, topic=quickstart-events, partition=0, highWatermark=0, lastStableOffset=0, logStartOffset=0, logEndOffset=0) does not have a topic ID, which is not allowed when running in KRaft mode.\n    at kafka.log.LogManager$.$anonfun$isStrayKraftReplica$1(LogManager.scala:1609)\n    at scala.Option.getOrElse(Option.scala:201)\n    at kafka.log.LogManager$.isStrayKraftReplica(LogManager.scala:1608)\n    at kafka.server.metadata.BrokerMetadataPublisher.$anonfun$initializeManagers$1(BrokerMetadataPublisher.scala:294)\n    at kafka.server.metadata.BrokerMetadataPu",
+"priority": "Highest",
+"created": "2024-05-22"
+},
+{
+"id": "B157586",
+"sourceKey": "KAFKA-16815",
+"summary": "Handle FencedInstanceId on heartbeat for new consumer",
+"description": "With the new consumer group protocol, a member could receive a FencedInstanceIdError in the heartbeat response. This could be the case when an active member using a group instance id is removed from the group by an admin client. If a second member joins with the same instance id, the first member will receive a FencedInstanceId on the next heartbeat response. This should be treated as a fatal error (consumer should not attempt to rejoin). \n\nCurrently, the FencedInstanceId is not explicitly handled by the client in the HeartbeatRequestManager. It ends up being treated as a fatal error, see [here|[link removed] (just because it lands on the \"unexpected\" error category). We should handle it explicitly, just to make sure that we express that it's is an expected error: log a proper message for it and fail (handleFatalFailure). We should also that the error is included in the tests that cover the HB request error handling ([here|[link removed]",
+"priority": "Medium",
+"created": "2024-05-22"
+},
+{
+"id": "B236776",
+"sourceKey": "KAFKA-16825",
+"summary": "CVE vulnerabilities in Jetty and netty",
+"description": "There is a vulnerability (CVE-2024-29025) in the passive dependency software Netty used by Kafka, which has been fixed in version 4.1.108.Final.\n\nThere is also a vulnerability (CVE-2024-22201) in the passive dependency software Jetty, which has been fixed in version 9.4.54.v20240208.\n\nWhen will Kafka upgrade the versions of Netty and Jetty to fix these two vulnerabilities?\n\nReference website:\n\n[link removed]\n\n[link removed]",
+"priority": "Medium",
+"created": "2024-05-23"
+},
+{
+"id": "B244695",
+"sourceKey": "KAFKA-16826",
+"summary": "Integrate Native Kafka Docker Image with github Actions",
+"description": "Integrate the Native Apache Kafka Docker Image with existing github actions\n # Build and test\n # Rc release\n # Promote",
+"priority": "Medium",
+"created": "2024-05-23"
+},
+{
+"id": "B276371",
+"sourceKey": "KAFKA-16830",
+"summary": "Remove the scala version formatters support",
+"description": "[link removed]\n\n \n{code:java}\n    private static String convertDeprecatedClass(String className) {\n        switch (className) {\n            case \"kafka.tools.DefaultMessageFormatter\":\n                System.err.println(\"WARNING: kafka.tools.DefaultMessageFormatter is deprecated and will be removed in the next major release. \" +\n                        \"Please use org.apache.kafka.tools.consumer.DefaultMessageFormatter instead\");\n                return DefaultMessageFormatter.class.getName();\n            case \"kafka.tools.LoggingMessageFormatter\":\n                System.err.println(\"WARNING: kafka.tools.LoggingMessageFormatter is deprecated and will be removed in the next major release. \" +\n                        \"Please use org.apache.kafka.tools.consumer.LoggingMessageFormatter instead\");\n                return LoggingMessageFormatter.class.getName();\n            case \"kafka.tools.NoOpMessageFormatter\":\n                System.err.println(\"WARNING: kafka.tools.NoOpMessageFormatter is deprecated and will be removed in the next major release. \" +\n                        \"Please use org.apache.kafka.tools.consumer.NoOpMessageFormatter instead\");\n                return NoOpMessageFormatter.class.getName();\n            default:\n                return className;\n        }\n    }\n\n{code}\n\n\nThose deprecated formatters \"strings\" should be removed from 4.0.0",
+"priority": "Low",
+"created": "2024-05-23"
+},
+{
+"id": "B284290",
+"sourceKey": "KAFKA-16831",
+"summary": "CoordinatorRuntime should initialize MemoryRecordsBuilder with max batch size write limit",
+"description": "Otherwise, we default to the min buffer size of 16384 for the write limit. This causes the coordinator to threw RecordTooLargeException even when it's under the 1MB max batch size limit.",
+"priority": "Medium",
+"created": "2024-05-23"
+},
+{
+"id": "B442670",
+"sourceKey": "KAFKA-16851",
+"summary": "Add remote.log.disable.policy",
+"description": "*Summary*\n\nAdd the configuration as internal-only to begin with. Do not wire it to anything yet, just ensure that it is settable dynamically",
+"priority": "Medium",
+"created": "2024-05-28"
+},
+{
+"id": "B466427",
+"sourceKey": "KAFKA-16854",
+"summary": "Zookeeper - Add v5 of StopReplica",
+"description": "",
+"priority": "Medium",
+"created": "2024-05-28"
+},
+{
+"id": "B490184",
+"sourceKey": "KAFKA-16857",
+"summary": "Zookeeper - Add new ZNodes",
+"description": "*Summary*\n\nAdditional information needs to be stored in new ZNodes as part of disablement. Ensure that said information makes it into Zookeeper.\n{code:java}\n/brokers/topics/{topic-name}/partitions\n                                       /tieredstorage\n                                                     /tiered_epoch                                         \n                                                     /state {code}",
+"priority": "Medium",
+"created": "2024-05-28"
+},
+{
+"id": "B553536",
+"sourceKey": "KAFKA-16865",
+"summary": "Admin.describeTopics behavior change after KIP-966",
+"description": "Running the following code produces different behavior between ZooKeeper and KRaft:\n\n\n{code:java}\nDescribeTopicsOptions options = new DescribeTopicsOptions().includeAuthorizedOperations(false);\nTopicCollection topics = TopicCollection.ofTopicNames(Collections.singletonList(topic));\nDescribeTopicsResult describeTopicsResult = admin.describeTopics(topics, options);\nTopicDescription topicDescription = describeTopicsResult.topicNameValues().get(topic).get();\nSystem.out.println(topicDescription.authorizedOperations());\n{code}\n\nWith ZooKeeper this print null, and with KRaft it prints [ALTER, READ, DELETE, ALTER_CONFIGS, CREATE, DESCRIBE_CONFIGS, WRITE, DESCRIBE].\n\nThe Admin.getTopicDescriptionFromDescribeTopicsResponseTopic does not take into account the options provided to describeTopics() and always populates the authorizedOperations field.",
+"priority": "Medium",
+"created": "2024-05-30"
+},
+{
+"id": "B208601",
+"sourceKey": "KAFKA-17074",
+"summary": "Remove ReplicaVerificationTool",
+"description": "this is follow-up of [issue]",
+"priority": "Low",
+"created": "2024-07-03"
+},
+{
+"id": "B580794",
+"sourceKey": "KAFKA-17121",
+"summary": "junit-platform.properties files in published artifacts pollute the test classpath of consumers",
+"description": "[link removed] added {{junit-platform.properties}} files to the test-classified kafka-clients and kafka-server-common artifacts. When a consumer is using these artifacts for its own Kafka-related tests, a warning is logged when the tests are launched:\n\n{code}\nJul 11, 2024 10:26:21 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource\nWARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.\n{code}\n\nThe fact that only the first will be used is potentially problematic. Depending on the ordering of the classpath, it may result in a consumer's own properties being ignored and Kafka's being used instead.\n\nCan the {{junit-platform.properties}} files be removed from the published artifacts? As far as I can tell, they were only intended to affect Kafka's own tests.",
+"priority": "Medium",
+"created": "2024-07-11"
+},
+{
+"id": "B420205",
+"sourceKey": "KAFKA-17227",
+"summary": "Apache Kafka 3.8.0 /tmp exec permission",
+"description": "I have just downloaded and installed new Apache Kafka version 3.8.0.\n\nIt does not work for me (version 3.7.1 works fine).\n\nIn SLES 15 SP5, i have configured /etc/fstab to do not have exec permission for the /tmp partition (noexec) (as suggested by the CIS benchmark).\n\nThen the Kafka service does not start. Even the kafka-storage.sh script cannot be executed to create the Kafka storage in /tmp/kraft-combined-logs.\n\nThe error reported (in all cases) is exception java.lang.UnsatisfiedLinkError: /tmp/lib/libzstd-jni-1.5.6-3.....so: failed to map segment from shared object. The error does not appear if i enable again the exec permission in /tmp (i.e. mount -o remount,exec /tmp).\n\nIt seems that the zstd-jni-1.5.6-3.jar library is tried to be loaded (even in the case the compression is disabled by default in producer.properties: compression.type=none). Inside the jar file there is for example lizstd-jni-1.5.6-3.so for amd64 architecture that is used by the jar, and for that purpose it is copied to /tmp. But if the /tmp does not have execution permissions, the Apache Kafka processes don't start.\n\nMaybe the issue is in zstd-jni and has to be solved in zstd-jni, or maybe the library could be imported only when necessary (only in case the compression is used) to minimize the issue with zstd-jni.\n\nThanks and regards.",
+"priority": "Medium",
+"created": "2024-07-31"
+},
+{
+"id": "B671404",
+"sourceKey": "KAFKA-17385",
+"summary": "Remove authorizer, authorizer-properties, zk-tls-config-file in AclCommand",
+"description": "The [authorizer|[link removed] [authorizer-properties|[link removed] and [zk-tls-config-file|[link removed] are deprecated options. We can consider to remove it in 4.0.\n\n[[link removed]",
+"priority": "Low",
+"created": "2024-08-21"
+},
+{
+"id": "B376192",
+"sourceKey": "KAFKA-17474",
+"summary": "Flaky tests in GlobalStreamThreadTest",
+"description": "Around Aug/24, multiple tests of GlobalStreamThreadTest started to fail with high failure rate.\n * [shouldStayDeadAfterTwoCloses()|[link removed]\n * [shouldCloseStateStoresOnClose()|[link removed]\n * [shouldStopRunningWhenClosedByUser()|[link removed]\n * [shouldBeRunningAfterSuccessfulStart()|[link removed]",
+"priority": "Medium",
+"created": "2024-09-03"
+},
+{
+"id": "B430708",
+"sourceKey": "KAFKA-17986",
+"summary": "Fix ConsumerRebootstrapTest and ProducerRebootstrapTest",
+"description": "ConsumerRebootstrapTest and ProducerRebootstrapTest are new in 4.0, but don't seem to work with KRaft. They seem to be part of the new KIP-899 feature.",
+"priority": "Highest",
+"created": "2024-11-12"
+},
+{
+"id": "B432000",
+"sourceKey": "KAFKA-18365",
+"summary": "Remove zookeeper.connect in Test",
+"description": "as title",
+"priority": "Medium",
+"created": "2024-12-29"
+},
+{
+"id": "B550785",
+"sourceKey": "KAFKA-18380",
+"summary": "Remove KafkaApisTest `raftSupport` and change test to Kraft mode",
+"description": "[link removed]",
+"priority": "Medium",
+"created": "2024-12-31"
+},
+{
+"id": "B680240",
+"sourceKey": "KAFKA-16881",
+"summary": "InitialState type leaks into the Connect REST API OpenAPI spec",
+"description": "In our [OpenAPI spec file|[link removed] we have the following:\n{noformat}\nCreateConnectorRequest:\n      type: object\n      properties:\n        config:\n          type: object\n          additionalProperties:\n            type: string\n        initialState:\n          type: string\n          enum:\n          - RUNNING\n          - PAUSED\n          - STOPPED\n        initial_state:\n          type: string\n          enum:\n          - RUNNING\n          - PAUSED\n          - STOPPED\n          writeOnly: true\n        name:\n          type: string{noformat}\nOnly initial_state is a valid field, InitialState should not be present.",
+"priority": "Medium",
+"created": "2024-06-03"
+},
+{
+"id": "B854458",
+"sourceKey": "KAFKA-16903",
+"summary": "Task should consider producer error previously occurred for different task",
+"description": "A task does not consider a producer error that occurred for a different task.\n\nThe following log messages show the issue.\n\nTask {{0_2}} of a Streams app (EOSv2 enabled) crashes while sending records with an {{InvalidTxnStateException}}:\n\n{code:java}\n[2024-05-30 10:20:35,881] ERROR [kafka-producer-network-thread | i-0af25f5c2bd9bba31-StreamThread-1-producer] stream-thread [i-0af25f5c2bd9bba31-StreamThread-1] stream-task [0_2] Error encountered sending record to topic stream-soak-test-node-name-repartition for task 0_2 due to:\norg.apache.kafka.common.errors.InvalidTxnStateException: The producer attempted a transactional operation in an invalid state.\nException handler choose to FAIL the processing, no more records would be sent. (org.apache.kafka.streams.processor.internals.RecordCollectorImpl)\norg.apache.kafka.common.errors.InvalidTxnStateException: The producer attempted a transactional operation in an invalid state.\n\n[2024-05-30 10:20:35,886] ERROR [i-0af25f5c2bd9bba31-StreamThread-1] stream-thread [i-0af25f5c2bd9bba31-StreamThread-1] Failed to process stream task 0_2 due to the following error: (org.apache.kafka.streams.processor.internals.TaskExecutor)\norg.apache.kafka.streams.errors.StreamsException: Error encountered sending record to topic stream-soak-test-node-name-repartition for task 0_2 due to:\norg.apache.kafka.common.errors.InvalidTxnStateException: The producer attempted a transactional operation in an invalid state.\nException handler choose to FAIL the processin",
+"priority": "Medium",
+"created": "2024-06-06"
+},
+{
+"id": "B559246",
+"sourceKey": "KAFKA-16992",
+"summary": "Flaky Test  org.apache.kafka.streams.integration.EOSUncleanShutdownIntegrationTest.shouldWorkWithUncleanShutdownWipeOutStateStore[exactly_once_v2]",
+"description": "We saw this test to timeout more frequently recently:\n{code:java}\norg.opentest4j.AssertionFailedError: Condition not met within timeout 15000. Expected ERROR state but driver is on RUNNING ==> expected: <true> but was: <false>at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)at org.apache.kafka.test.TestUtils.lambda$waitForCondition$3(TestUtils.java:396)at org.apache.kafka.test.TestUtils.retryOnExceptionWithTimeout(TestUtils.java:444)at org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:393)at org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:377)at org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:350)at org.apache.kafka.streams.integration.EOSUncleanShutdownIntegrationTest.shouldWorkWithUncleanShutdownWipeOutStateStore(EOSUncleanShutdownIntegrationTest.java:169)at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)at java.lang.reflect.Method.invoke(Method.java:498)at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(Framewo",
+"priority": "Medium",
+"created": "2024-06-18",
+"duplicateOf": "B678948"
+},
+{
+"id": "B685950",
+"sourceKey": "KAFKA-17008",
+"summary": "Update zookeeper to 3.8.4 or 3.9.2 to address CVE-2024-23944",
+"description": "Update zookeeper to 3.8.4 or 3.9.2 to address CVE-2024-23944.\nI could not find an existing ticket for this, if there one then please mark this as duplicate.",
+"priority": "Medium",
+"created": "2024-06-20",
+"duplicateOf": "B451506"
+},
+{
+"id": "B374900",
+"sourceKey": "KAFKA-17095",
+"summary": "Fix the typo: CreateableTopicConfig -> CreatableTopicConfig",
+"description": "source: [link removed]",
+"priority": "Low",
+"created": "2024-07-08"
+},
+{
+"id": "B794607",
+"sourceKey": "KAFKA-17148",
+"summary": "Kafka storage tool prints MetaPropertiesEnsemble",
+"description": "Using this following command on the 3.6 branch yields this result:\n{noformat}\n$ bin/kafka-storage.sh format --config config/kraft/server.properties --cluster-id \"$(bin/kafka-storage.sh random-uuid)\"\nFormatting /tmp/kraft-combined-logs with metadata.version 3.6-IV2.{noformat}\nWhile on 3.7 it has this behavior:\n{noformat}\n$ bin/kafka-storage.sh format --config config/kraft/server.properties --cluster-id \"$(bin/kafka-storage.sh random-uuid)\"\nSLF4J: Class path contains multiple SLF4J bindings.\n...\nSLF4J: Actual binding is of type [org.slf4j.impl.Reload4jLoggerFactory]\nmetaPropertiesEnsemble=MetaPropertiesEnsemble(metadataLogDir=Optional.empty, dirs={/tmp/kraft-combined-logs: EMPTY})\nFormatting /tmp/kraft-combined-logs with metadata.version 3.7-IV4.\n{noformat}\nand on 3.8:\n{noformat}\n$ bin/kafka-storage.sh format --config config/kraft/server.properties --cluster-id \"$(bin/kafka-storage.sh random-uuid)\"\nmetaPropertiesEnsemble=MetaPropertiesEnsemble(metadataLogDir=Optional.empty, dirs={/tmp/kraft-combined-logs: EMPTY})\nFormatting /tmp/kraft-combined-logs with metadata.version 3.8-IV0.{noformat}\nThis doesn't appear to be a useful log message for users, so could/should be eliminated.",
+"priority": "Low",
+"created": "2024-07-16"
+},
+{
+"id": "B905473",
+"sourceKey": "KAFKA-17162",
+"summary": "DefaultTaskManagerTest may leak AwaitingRunnable thread",
+"description": "The `DefaultTaskManagerTest#shouldReturnFromAwaitOnInterruption` will fail with the following patch:\n\n{code}\n```\ndiff --git a/streams/src/main/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManager.java b/streams/src/main/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManager.java\nindex 5d2db3c279..b87a82b85b 100644\n--- a/streams/src/main/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManager.java\n+++ b/streams/src/main/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManager.java\n@@ -348,6 +348,10 @@ public class DefaultTaskManager implements TaskManager {\n     }\n \n     private <T> T returnWithTasksLocked(final Supplier<T> action) {\n+        try {\n+            Thread.sleep(1000);\n+        } catch (final Exception e) {\n+        }\n         tasksLock.lock();\n         try {\n             return action.get();\ndiff --git a/streams/src/test/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManagerTest.java b/streams/src/test/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManagerTest.java\nindex 98065eae7d..0d8dde7156 100644\n--- a/streams/src/test/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManagerTest.java\n+++ b/streams/src/test/java/org/apache/kafka/streams/processor/internals/tasks/DefaultTaskManagerTest.java\n@@ -114,6 +114,10 @@ public class DefaultTaskManagerTest {\n         @Override\n         public void run() {\n             while (!shutdownReq",
+"priority": "Low",
+"created": "2024-07-18"
+},
+{
+"id": "B048012",
+"sourceKey": "KAFKA-17180",
+"summary": "Upgrade gradle from 8.8 to 8.10",
+"description": "-I guess this will be the last 8.x, and it would be great the verify all commands in the readme after upgrading to 8.9-\n\ngradle 8.10 is released, and it supports the JDK 23!\n\n[link removed]",
+"priority": "Low",
+"created": "2024-07-22"
+},
+{
+"id": "B230149",
+"sourceKey": "KAFKA-17203",
+"summary": "StreamThread leaking producer instances",
+"description": "When running EosIntegrationTest.shouldCheckpointRestoredOffsetsWhenClosingCleanDuringRestoringStateUpdaterEnabled leaks streams producers with the [issue] leak testing extension, I observed that this test appears to consistently leak StreamsProducers. The producer is instantiated here:\n{noformat}\nThis test contains a resource leak. Close the resources, or open a KAFKA ticket and annotate this class with @LeakTestingExtension.IgnoreAll(\"KAFKA-XYZ\")\norg.opentest4j.AssertionFailedError: This test contains a resource leak. Close the resources, or open a KAFKA ticket and annotate this class with @LeakTestingExtension.IgnoreAll(\"KAFKA-XYZ\")\n    at org.apache.kafka.common.network.LeakTestingExtension.after(LeakTestingExtension.java:98)\n    at org.apache.kafka.common.network.LeakTestingExtension$All.afterAll(LeakTestingExtension.java:123)\n    at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\nCaused by: org.opentest4j.AssertionFailedError: Leak check failed\n    at org.apache.kafka.common.utils.LeakTester.lambda$combine$0(LeakTester.java:89)\n    at org.apache.kafka.common.network.LeakTestingExtension.after(LeakTestingExtension.java:96)\n    ... 2 more\n    Suppressed: org.opentest4j.AssertionFailedError: AbstractSelector instances left open\n        at org.apache.kafka.common.utils.PredicateLeakTester.lambda$start$0(PredicateLeakTester.java:94)\n        at org.apache.kafka.common.utils.LeakTester.lambda$combine$0(LeakTester.java:86)\n        ... 3 more\n        Suppressed: java.l",
+"priority": "Low",
+"created": "2024-07-25"
+},
+{
+"id": "B053722",
+"sourceKey": "KAFKA-17307",
+"summary": "Remove junit-platform.properties from test JARs",
+"description": "Hello.\n\nWhen using Kafka in tests, some {{test(-test)}} JARs are pulled which contain a {{junit-platform.properties}} that clashes with the one I've already on the classpath.\n\nI've built a minimal reproducible example in [[link removed]\n\nCould it be possible to remove these {{test(-test)}} JARs or, at least, the\\{{ junit-platform.properties}} files?",
+"priority": "High",
+"created": "2024-08-09",
+"duplicateOf": "B580794"
+},
+{
+"id": "B703080",
+"sourceKey": "KAFKA-17389",
+"summary": "Remove ReplicaVerificationTool",
+"description": "The ReplicaVerificationTool is deprecated. We can consider to remove it in 4.0.",
+"priority": "Low",
+"created": "2024-08-21",
+"duplicateOf": "B208601"
+},
+{
+"id": "B718918",
+"sourceKey": "KAFKA-17391",
+"summary": "Remove bootstrap-servers in StreamsResetter",
+"description": "The [bootstrap-servers|[link removed] is a deprecated option in StreamsResetter. We can consider to remove it.",
+"priority": "Low",
+"created": "2024-08-21",
+"duplicateOf": "B348559"
+},
+{
+"id": "B217812",
+"sourceKey": "KAFKA-17454",
+"summary": "Fix failed transactions_mixed_versions_test.py when running with 3.2",
+"description": "3.2.3 release does not include [issue], so it will produce exception (shown below) when log level is DEBUG. Hence, we should change the log level from DEBUG to INFO for 3.2.3\n\nfor example: add `self.kafka.log_level = \"INFO\"`\n\n{code:java}\nCaused by: java.lang.ClassCastException: java.util.HashMap$Node cannot be cast to java.lang.Comparable\n\tat java.util.Comparators$NaturalOrderComparator.compare(Comparators.java:47)\n\tat java.util.TimSort.countRunAndMakeAscending(TimSort.java:355)\n\tat java.util.TimSort.sort(TimSort.java:220)\n\tat java.util.Arrays.sort(Arrays.java:1512)\n\tat java.util.stream.SortedOps$SizedRefSortingSink.end(SortedOps.java:353)\n\tat java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:483)\n\tat java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:472)\n\tat java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:708)\n\tat java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)\n\tat java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:566)\n\tat org.apache.kafka.metadata.BrokerRegistration.toString(BrokerRegistration.java:212)\n\tat java.util.Formatter$FormatSpecifier.printString(Formatter.java:2886)\n\tat java.util.Formatter$FormatSpecifier.print(Formatter.java:2763)\n\tat java.util.Formatter.format(Formatter.java:2520)\n\tat java.util.Formatter.format(Formatter.java:2455)\n\tat java.lang.String.format(String.java:2940)\n\tat java.util.Optional.toString(Optional.java:346)\n\tat java.lang.String.valueOf(String.java:",
+"priority": "Highest",
+"created": "2024-08-30"
+},
+{
+"id": "B479139",
+"sourceKey": "KAFKA-17487",
+"summary": "Race in GlobalStreamThread initialization",
+"description": "When initializing the {{{}GlobalStreamThread{}}}, we {{countDown}} the {{initializationLatch}} _before_ setting the state to {{{}RUNNING{}}}.\n\nThis can cause other threads waiting on that latch, most notably through {{{}GlobalStreamThread#start{}}}, to unblock before the thread state transitions to {{{}RUNNING{}}}.\n\nThis mostly affects {{{}GlobalStreamThreadTest{}}}, in particular:\n * {{{}shouldBeRunningAfterSuccessfulStart{}}}, which waits on {{GlobalStreamThread#start}} and then immediately asserts that the state is {{{}RUNNING{}}}, which due to this race, it sometimes isn't (yet).\n * {{{}shouldStopRunningWhenClosedByUser{}}}, which waits on {{GlobalStreamThread#start}} and then immediately calls {{{}GlobalStreamThread#shutdown{}}}, which changes the state to {{{}PENDING_SHUTDOWN{}}}. The {{GlobalStreamThread}} then attempts to transition the state to {{{}RUNNING{}}}, which fails because it's not a valid transition from {{{}PENDING_SHUTDOWN{}}}.\n\nThe fix is simple: move the {{setState(RUNNING)}} into {{{}#initialize{}}}, immediately before returning. This ensures that the state is set _before_ counting down the initialization latch.",
+"priority": "Low",
+"created": "2024-09-05",
+"duplicateOf": "B376192"
+},
+{
+"id": "B510815",
+"sourceKey": "KAFKA-17491",
+"summary": "Move BrokerServerMetrics to server module",
+"description": "",
+"priority": "Low",
+"created": "2024-09-06"
+},
+{
+"id": "B859251",
+"sourceKey": "KAFKA-17535",
+"summary": "Flaky testCloseNoWait in KafkaConsumerTest for Classic Consumer",
+"description": "Flaky failures due to TimeoutException:\n\njava.util.concurrent.TimeoutException at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:204) at org.apache.kafka.clients.consumer.KafkaConsumerTest.consumerCloseTest(KafkaConsumerTest.java:2049)\n\nFlaky in trunk for the classic consumer for a while:\n\n[[link removed]",
+"priority": "Medium",
+"created": "2024-09-12"
+},
+{
+"id": "B104737",
+"sourceKey": "KAFKA-17566",
+"summary": "What is the next about other.kafka",
+"description": "There are 4 classes in other/kafka\n\nTestTruncate\n\nTestPurgatoryPerformance\n\nTestLinearWriteSpeed\n\nStressTestLog\n\n \n\nIMHO, `TestTruncate` can be deleted as it is a trivial test, and we can consider rewriting other class by JMH",
+"priority": "Low",
+"created": "2024-09-17"
+},
+{
+"id": "B833285",
+"sourceKey": "KAFKA-17658",
+"summary": "Move BootstrapControllersIntegrationTest to kafka.server",
+"description": "{{BootstrapControllersIntegrationTest}} is located in the {{kafka.server.test}} folder, but all the code in that folder pertains to the new test infrastructure. Clearly, {{BootstrapControllersIntegrationTest}} is in the wrong folder.",
+"priority": "Low",
+"created": "2024-09-30"
+},
+{
+"id": "B999584",
+"sourceKey": "KAFKA-17679",
+"summary": "Remove kafka.security.authorizer.AclAuthorizer from AclCommand",
+"description": "",
+"priority": "Medium",
+"created": "2024-10-02",
+"duplicateOf": "B671404"
+},
+{
+"id": "B395531",
+"sourceKey": "KAFKA-17729",
+"summary": "Remove ZooKeeper from jmh-benchmarks",
+"description": "",
+"priority": "Medium",
+"created": "2024-10-08"
+},
+{
+"id": "B514316",
+"sourceKey": "KAFKA-17744",
+"summary": "Improve the State Updater logs when restoring state",
+"description": "The logs for Kafka Streams local state restoration incorrectly refer to the {{StreamThread}} instead of the {{StateUpdater}} thread, which is responsible for decoupling the restoration process. The restore consumer group also references {{StreamThread}} instead of {{{}StateUpdater{}}}, which should be corrected for clarity.\n\n*Current logs:* \n\n...\nstream-thread [***-StreamThread-1] Restoration in progress for 2 partitions. \\{stateful_app-count-store-name-changelog-1: position=2698468, end=5716195, totalRestored=2698468} \\{stateful_app-count-store-name-changelog-0: position=2655839, end=5743384, totalRestored=2655839}\nstream-thread [***-StreamThread-1] Restoration in progress for 2 partitions. \\{stateful_app-count-store-name-changelog-1: position=5415824, end=5716195, totalRestored=5415824} \\{stateful_app-count-store-name-changelog-0: position=5412953, end=5743384, totalRestored=5412953}\nstream-thread [***-StreamThread-1] Finished restoring changelog stateful_app-count-store-name-changelog-1 to store count-store-name with a total number of 5716195 records\nstream-thread [***-StreamThread-1] Restoration in progress for 1 partitions. \\{stateful_app-count-store-name-changelog-1: position=1000, end=5716195, totalRestored=1000}\nstream-thread [***-StreamThread-1] Finished restoring changelog stateful_app-count-store-name-changelog-0 to store count-store-name with a total number of 5743384 records\n\n...\n\n[Consumer clientId=***-StreamThread-1-restore-consumer, groupId=null] Assigned to p",
+"priority": "Low",
+"created": "2024-10-09"
+},
+{
+"id": "B068643",
+"sourceKey": "KAFKA-17814",
+"summary": "Use `final` declaration to replace the suppression `this-escape`",
+"description": "We should add `final` to the either class or method to replace the  `@SuppressWarnings(\"this-escape\")`",
+"priority": "Medium",
+"created": "2024-10-17"
+},
+{
+"id": "B266618",
+"sourceKey": "KAFKA-17839",
+"summary": "DescribeConsumerGroupTest doesn't really test different arguments",
+"description": "Following test cases only add describe types to group name and don't use it as command arguments.\n\n* testDescribeExistingGroupWithNoMembers\n* testDescribeAllExistingGroups\n* testDescribeExistingGroup",
+"priority": "Medium",
+"created": "2024-10-20"
+},
+{
+"id": "B480431",
+"sourceKey": "KAFKA-17866",
+"summary": "kraft.version/dirID is not updated after upgrading to MV 3.9",
+"description": "When upgrading old controllers to v3.9.0, we didn't update the kraft.version to 1 and the directory ID, which causes it blocks the following controller addition/removal.\n\n \n\nSteps to reproduce:\n1. format 1 controller node in MV 3.8:\n{code:java}\n bin/kafka-storage.sh format -t r0NrSlvGTqmZCtFtZ8tBIg -c config/kraft/controller1.properties --release-version 3.8 \n{code}\n2. start up the controller\n3. update the metadata version to 3.9:\n{code:java}\nbin/kafka-features.sh --bootstrap-controller localhost:9093 upgrade --metadata 3.9\n\nor\n\nbin/kafka-features.sh --bootstrap-controller localhost:9093 upgrade --feature kraft.version=1\n{code}\n4. format one additional controller to be expanded\n{code:java}\nbin/kafka-storage.sh format --cluster-id r0NrSlvGTqmZCtFtZ8tBIg --config config/kraft/controller2.properties --no-initial-controllers\n{code}\n5. Try to add this node\n{code:java}\nbin/kafka-metadata-quorum.sh --command-config config/kraft/controller2.properties --bootstrap-controller localhost:9093 add-controller\n{code}\nIt'll fail with:\n{code:java}\norg.apache.kafka.common.errors.UnsupportedVersionException: Cluster doesn't support adding voter because the kraft.version feature is 0\njava.util.concurrent.ExecutionException: org.apache.kafka.common.errors.UnsupportedVersionException: Cluster doesn't support adding voter because the kraft.version feature is 0\n\tat java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)\n\tat java.base/java.util.concurrent.CompletableFut",
+"priority": "Medium",
+"created": "2024-10-24",
+"duplicateOf": "B964032"
+},
+{
+"id": "B678406",
+"sourceKey": "KAFKA-17891",
+"summary": "Kafka 3.8 no longer works on z/OS due to hard dependency on zstd-jni",
+"description": "Kafka 3.8.0 has introduced a hard dependency on zstd-jni. This library at runtime unpacks a native lib onto the system in a temporary location. Which in itself is an insecure practice. It then attempts to load this library.\n\n \n\nUnfortunately this fails on z/OS because zstd-jni does not include a library for this platform and this therefore means we are unable to update to the Kafka 3.8 java client for IBM Integration Bus on z/OS.\n\n \n\nSince the pre-req is only for optional compression it should be a soft dependency and fail only when the functionality is actually used.",
+"priority": "Medium",
+"created": "2024-10-29",
+"duplicateOf": "B420205"
+},
+{
+"id": "B074353",
+"sourceKey": "KAFKA-17941",
+"summary": "TransactionStateManager.loadTransactionMetadata method may get stuck in an infinite loop",
+"description": "When loading transaction metadata from a transaction log partition, if the partition contains a segment ending with an empty batch, \"currOffset\" update logic at [[link removed] will be skipped.  Since \"currOffset\" is not advanced to next offset of last batch properly, TransactionStateManager.loadTransactionMetadata method will be stuck in the \"while\" loop at [[link removed] \n\nAfter the change of [link removed] there is a higher chance for compaction process to generate segments ending with an empty batch. As a result, this issue is more likely to be hit now comparing to before [issue] change.",
+"priority": "Medium",
+"created": "2024-11-04"
+},
+{
+"id": "B541574",
+"sourceKey": "KAFKA-18000",
+"summary": "Fix flaky ReplicaManagerTest#testSuccessfulBuildRemoteLogAuxStateMetrics",
+"description": "[link removed]",
+"priority": "Medium",
+"created": "2024-11-12"
+},
+{
+"id": "B929605",
+"sourceKey": "KAFKA-18049",
+"summary": "Upgrade the caffeine version to 3.1.1",
+"description": "Now we already deprecate JDK8, so we can upgrade the caffeine version to 3.x because caffeine 3.x supports JDK 11 and above.",
+"priority": "Low",
+"created": "2024-11-20"
+},
+{
+"id": "B103820",
+"sourceKey": "KAFKA-18071",
+"summary": "Avoid unneeded background event to refresh regex if no subscription pattern in use",
+"description": "With the new consumer, the poll loop currently generates an \nUpdatePatternSubscriptionEvent on each poll iteration, that is processed in the background to re-eval the subscription regex against the latest metadata (if there is new metadata).\n \nIf the consumer is not subscribed to a pattern, we still generate this event, and early return in the background thread if !hasSubscriptionPattern. We should consider short-circuiting this on the app thread, to avoid generating the event and blocking on it's processing if not needed.\n \nNote that checking subscription.hasSubscriptionPattern in the app thread should be safe given that it changes only triggered from the app thread, when calling subscribe/assign/unsubscribe, which all block until the subscription state is updated.",
+"priority": "Low",
+"created": "2024-11-22"
+},
+{
+"id": "B935315",
+"sourceKey": "KAFKA-18176",
+"summary": "Consumer system tests failure due to unsupported protocol configs",
+"description": "Consumer system tests are failing with the validation that Classic protocol configs cannot be used with the new consumer/protocol (validation added with [link removed]\n\n \n\nOffsetValidationTest/test_consumer_failure/clean_shutdown=True.enable_autocommit=False.metadata_quorum=ISOLATED_KRAFT.use_new_coordinator=True.group_protocol=consumer/1/VerifiableConsumer-0-140207405726800/ducker05/verifiable_consumer.stdout:Exception in thread \"main\" org.apache.kafka.common.config.ConfigException: session.timeout.ms cannot be set when group.protocol=CONSUMER",
+"priority": "Medium",
+"created": "2024-12-06"
+},
+{
+"id": "B951153",
+"sourceKey": "KAFKA-18178",
+"summary": "Delete ZkSecurityMigrator",
+"description": "Now that we deleted ZooKeeperMainWithTlsSupportForKafka in [link removed] we can remove this tool.",
+"priority": "Medium",
+"created": "2024-12-07"
+},
+{
+"id": "B157044",
+"sourceKey": "KAFKA-18204",
+"summary": "Upgrade to rocksdb 8.x+ (ideally 9.x)",
+"description": "Kafka still uses rocksdbjni version 7.x (ref: [[link removed] which is no longer receiving backports from upstream.\nPlease update to rocksdb version 9.x (latest version) so that security updates are received.\n\nExamples for critical vulnerabilities (CVE score 9.8) in rocksdb version 7.x:\n[[link removed]\n[[link removed]\n\n(updating to the tip of 8.x release fixes these two vulnerabilities but for any new security fixes, we will need to move to 9.x)",
+"priority": "Medium",
+"created": "2024-12-11",
+"duplicateOf": "B292751"
+},
+{
+"id": "B180801",
+"sourceKey": "KAFKA-18207",
+"summary": "Create TransactionCoordinatorRecordSerde for handling transaction records",
+"description": "Replace the custom logic in TransactionLog by an implementation of CoordinatorRecordSerde.",
+"priority": "Medium",
+"created": "2024-12-11"
+},
+{
+"id": "B204558",
+"sourceKey": "KAFKA-18210",
+"summary": "Convert ConsumerRebootstrapTest to KRaft",
+"description": "That should also allow us to delete QuorumTestHarness.getTestQuorumAndGroupProtocolParametersClassicGroupProtocolOnly_ZK_implicit",
+"priority": "Medium",
+"created": "2024-12-11",
+"duplicateOf": "B430708"
+},
+{
+"id": "B362938",
+"sourceKey": "KAFKA-18230",
+"summary": "admin client will fail immediately when the active controller changed",
+"description": "When admin client starts up, it'll get the metadata of the cluster. And when the admin client sends request directly to the controller (via --bootstrap-controller), it'll send the request to the active controller. But if there is a leadership change in the controller after the metadata request and before the target request sent, the request will fail immediately with NOT_CONTROLLER error or NOT_LEADER_OR_FOLLOWER error. It's because the requests that need metadata log change must need to do on the active controller. Instead of failing immediately, the admin client should catch the error and retry the metadata update to send the request again.",
+"priority": "Highest",
+"created": "2024-12-13"
+},
+{
+"id": "B012293",
+"sourceKey": "KAFKA-18312",
+"summary": "Add \"entityType\": \"topicName\" to \"SubscribedTopicNames\" in ShareGroupHeartbeatRequest.json",
+"description": "",
+"priority": "Medium",
+"created": "2024-12-19"
+},
+{
+"id": "B162754",
+"sourceKey": "KAFKA-18331",
+"summary": "Update process.roles to required configuration",
+"description": "In Kafka 4.0, the ZK will be removed. We should update process.roles as required configuration.",
+"priority": "Medium",
+"created": "2024-12-20"
+},
+{
+"id": "B487433",
+"sourceKey": "KAFKA-18372",
+"summary": "Remove zookeeper config in config_property.py",
+"description": "",
+"priority": "Medium",
+"created": "2024-12-30"
+},
+{
+"id": "B558704",
+"sourceKey": "KAFKA-18381",
+"summary": "Remove raftSupport in KafkaApisTest",
+"description": "",
+"priority": "Medium",
+"created": "2024-12-31",
+"duplicateOf": "B550785"
+},
+{
+"id": "B566623",
+"sourceKey": "KAFKA-18382",
+"summary": "Change KafkaConfigTest to use kraft config",
+"description": "",
+"priority": "Medium",
+"created": "2024-12-31",
+"duplicateOf": "B432000"
+}
+]
+}

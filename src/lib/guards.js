@@ -72,7 +72,10 @@ export function isEarlier(h, issue) {
     if (a.slice(0, 10) !== b.slice(0, 10)) return a.slice(0, 10) < b.slice(0, 10);
     return new Date(h.jiraCreated) < new Date(issue.jiraCreated);
   }
-  return new Date(a) < new Date(b);
+  // Issues created in bulk can share a moment: then the issue number, which follows creation order, decides.
+  const gap = new Date(b) - new Date(a);
+  if (Math.abs(gap) < 120000 && h.key.split('-')[0] === issue.key.split('-')[0]) return Number(h.key.split('-').pop()) < Number(issue.key.split('-').pop());
+  return gap > 0;
 }
 
 /** Duplicate target: one of the issues Tally showed as evidence, exists, same project, older, does not point back. */

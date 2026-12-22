@@ -132,10 +132,12 @@ export const setProperty = (key, prop, value) => call('PUT', route`/rest/api/3/i
 export const getChangelog = (key) => call('GET', route`/rest/api/3/issue/${key}/changelog?maxResults=100`);
 export const deleteLink = (id) => call('DELETE', route`/rest/api/3/issueLink/${id}`);
 
+// Jira's request example: inwardIssue HSP-1, outwardIssue MKY-1, type Duplicate. Direction checked live.
+export const createLink = (typeName, fromKey, toKey) => call('POST', route`/rest/api/3/issueLink`, { type: { name: typeName }, inwardIssue: { key: fromKey }, outwardIssue: { key: toKey } });
+
 /** Link `fromKey` (the newer issue) to `toKey` (the older one). Returns the new link id, read back from the issue. */
 export async function link(typeName, fromKey, toKey) {
-  // Jira's request example: inwardIssue HSP-1, outwardIssue MKY-1, type Duplicate. Direction verified live (notes/decisions.md).
-  await call('POST', route`/rest/api/3/issueLink`, { type: { name: typeName }, inwardIssue: { key: fromKey }, outwardIssue: { key: toKey } });
+  await createLink(typeName, fromKey, toKey);
   const after = await getIssue(fromKey);
   return after.links.find((l) => l.type === typeName && l.key === toKey)?.id || null;
 }
@@ -150,6 +152,15 @@ export async function resolveAsDuplicate(key) {
   if (!done) return null;
   await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: done.id }, fields: { resolution: { name: 'Duplicate' } } });
   return done.to?.name || 'done';
+}
+
+/** Close an issue by the workflow's first done transition. Returns that transition's id, or null if there is none. */
+export async function close(key) {
+  const { transitions = [] } = await call('GET', route`/rest/api/3/issue/${key}/transitions`);
+  const done = transitions.find((t) => t.to?.statusCategory?.key === 'done');
+  if (!done) return null;
+  await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: done.id } });
+  return done.id;
 }
 
 /** Move an issue back to a to-do status (undo of a resolve). */

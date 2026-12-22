@@ -453,3 +453,21 @@ test('outcomes: ordinary Jira edits count, unrelated ones do not', () => {
   assert.equal(outcomeFromChange('duplicates', linked, [{ field: 'Link', from: 'A-2', fromString: 'This issue blocks A-2', to: null, toString: null }]), null);
   assert.equal(outcomeFromChange('duplicates', linked, [{ field: 'resolution', toString: 'Duplicate' }]).result, 'accepted');
 });
+
+test('demo backlog: duplicates point at older issues in the set, and no Apache key or link leaks into the text', async () => {
+  const { readFileSync } = await import('node:fs');
+  const d = JSON.parse(readFileSync(new URL('../src/data/demo-backlog.json', import.meta.url), 'utf8'));
+  const at = new Map(d.issues.map((x, i) => [x.id, i]));
+  const dups = d.issues.filter((x) => x.duplicateOf);
+  assert.equal(dups.length, d.duplicates);
+  for (const x of dups) assert.ok(at.get(x.duplicateOf) < at.get(x.id), x.sourceKey);
+  assert.ok(d.issues.slice(0, d.pool).every((x) => !x.duplicateOf));
+  for (const x of d.issues) assert.ok(!/KAFKA-\d+|https?:/.test(`${x.summary} ${x.description}`), x.sourceKey);
+});
+
+test('isEarlier: issues created in one bulk call are ordered by issue number', () => {
+  const at = (key, created) => ({ key, created, jiraCreated: created });
+  assert.equal(isEarlier(at('D-9', '2026-12-22T08:00:01.500Z'), at('D-10', '2026-12-22T08:00:01.200Z')), true);
+  assert.equal(isEarlier(at('D-10', '2026-12-22T08:00:01.200Z'), at('D-9', '2026-12-22T08:00:01.500Z')), false);
+  assert.equal(isEarlier(at('D-10', '2026-12-22T08:00:00.000Z'), at('D-9', '2026-12-22T09:00:00.000Z')), true);
+});

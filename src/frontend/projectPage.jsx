@@ -156,17 +156,17 @@ const App = () => {
   useEffect(() => { refresh(); }, [refresh]);
 
   const loadingRef = useRef(false);
-  const loadSample = async () => {
+  const load = (step, first) => async () => {
     // Disable at once: a second press while the first step is in flight used to start a parallel load.
     if (loadingRef.current) return;
     loadingRef.current = true;
     setError(null);
-    setLoading({ next: sample?.next || 0, total: sample?.total || (sampleInfo.history + sampleInfo.test) });
+    setLoading({ step, ...first });
     try {
       for (let guard = 0; guard < 60; guard++) {
-        const p = await invoke('loadSampleStep');
+        const p = await invoke(step);
         if (p.error) { setError(`Loading stopped: ${p.error}. Press "Continue loading" to resume.`); return; }
-        setLoading(p);
+        setLoading({ step, ...p });
         if (p.done) break;
         if (p.busy) await new Promise((r) => setTimeout(r, 3000)); // another load holds this chunk: wait, then re-check
       }
@@ -186,8 +186,12 @@ const App = () => {
   if (!state && !error) return <Inline space="space.100" alignBlock="center"><Spinner /><Text>Reading the sealed record…</Text></Inline>;
   if (!state) return <SectionMessage appearance="error" title="Tally couldn't read this project"><Text>{error}</Text><Button onClick={refresh}>Try again</Button></SectionMessage>;
 
-  const { record: r, sample, sampleInfo, isAdmin, settings } = state;
+  const { record: r, sample, sampleInfo, isAdmin, settings, demo, demoInfo } = state;
   const { own } = r;
+  const loadSample = load('loadSampleStep', { next: sample?.next || 0, total: sampleInfo.history + sampleInfo.test });
+  const loadDemo = load('loadDemoStep', { next: demo?.next || 0, total: demoInfo.closed + demoInfo.open });
+  const loadingDemo = loading?.step === 'loadDemoStep' ? loading : null;
+  const loadingSample = loading?.step === 'loadSampleStep' ? loading : null;
   const min = r.config.minScored;
   const practiced = r.counts.sampleScored;
   const practicedAll = r.counts.sampleScoredAll;
@@ -222,6 +226,19 @@ const App = () => {
           </SectionMessage>
         )}
         <History items={own.history} />
+        {demo?.done && <Text size="small">{`Demo space: the closed issues here are ${demoInfo.closed} real Apache Kafka issues, so "your team" means Kafka's maintainers. ${demoInfo.duplicates} of the newest ${demoInfo.tested} are duplicates, more than usual, so the test has enough to score. We wrote the ${demoInfo.open} open ones labelled tally-staged.`}</Text>}
+        {demo?.warnings?.length > 0 && <Text size="small">{demo.warnings.join(' ')}</Text>}
+        {!demo?.done && !own.scored && (
+          <Box xcss={card}>
+            <Stack space="space.100">
+              <Text><Strong>New site with no closed issues?</Strong>{` Load a demo team: ${demoInfo.closed} closed issues from Apache Kafka's public Jira with their real priorities and duplicate links, plus ${demoInfo.open} open ones. Use an empty space.`}</Text>
+              {(loadingDemo || demo) && <ProgressBar value={(loadingDemo || demo).next / (loadingDemo || demo).total} ariaLabel="Demo loading progress" />}
+              {isAdmin
+                ? <Inline><Button isDisabled={!!loading} onClick={loadDemo}>{loadingDemo ? 'Loading…' : demo ? 'Continue loading' : 'Load a demo team'}</Button></Inline>
+                : <Text>Ask a space admin to load it.</Text>}
+            </Stack>
+          </Box>
+        )}
       </Stack>
 
       <Tabs id="tally-tabs">
@@ -239,17 +256,17 @@ const App = () => {
               {practiced > 0 && <Permissions track={practice} minScored={min} scope="in practice yet" />}
               {practiced > 0 && <Text size="small">{`Agent v${r.currentVersion}: ${practiced} of ${sample?.testTotal || practiced} practice issues, scored against what Kafka's maintainers decided.`}</Text>}
               <History items={r.history} />
-              {(!sampleReady || loading) && (
+              {(!sampleReady || loadingSample) && (
                 <Stack space="space.100">
-                  {(loading || (sample && !sample.done)) && (
+                  {(loadingSample || (sample && !sample.done)) && (
                     <Stack space="space.050">
-                      <ProgressBar value={(loading || sample).next / (loading || sample).total} ariaLabel="Sample loading progress" />
-                      <Text size="small">{`Created ${(loading || sample).next} of ${(loading || sample).total} issues…`}</Text>
+                      <ProgressBar value={(loadingSample || sample).next / (loadingSample || sample).total} ariaLabel="Sample loading progress" />
+                      <Text size="small">{`Created ${(loadingSample || sample).next} of ${(loadingSample || sample).total} issues…`}</Text>
                     </Stack>
                   )}
                   <Text size="small">{`This creates ${sampleInfo.history + sampleInfo.test} issues in this space, so use an empty one. Fetched ${sampleInfo.fetchedAt.slice(0, 10)}. The answers are never written into Jira.`}</Text>
                   {isAdmin
-                    ? <Inline><Button appearance="primary" isDisabled={!!loading} onClick={loadSample}>{sample && !sample.done ? 'Continue loading' : loading ? 'Loading…' : 'Load real sample'}</Button></Inline>
+                    ? <Inline><Button appearance="primary" isDisabled={!!loading} onClick={loadSample}>{sample && !sample.done ? 'Continue loading' : loadingSample ? 'Loading…' : 'Load real sample'}</Button></Inline>
                     : <Text>Ask a space admin to load the sample.</Text>}
                   {sample?.warnings?.length > 0 && <Text size="small">{sample.warnings.join(' ')}</Text>}
                 </Stack>

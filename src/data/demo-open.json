@@ -1,0 +1,7 @@
+[
+  { "summary": "Broker fails to start on a hardened host where /tmp is mounted noexec", "description": "After moving to 3.8.0 the broker dies during startup on our hardened hosts. /tmp is mounted with noexec there, and a native library that gets unpacked into /tmp can't be loaded. The previous release started fine on the same machines. Pointing java.io.tmpdir at another directory gets it running." },
+  { "summary": "Our own JUnit settings are overridden after adding the Kafka test jar", "description": "When we put the published Kafka test artifact on our test classpath, a JUnit platform properties file inside the jar takes effect and changes how our tests run. We didn't ask for those settings. The file shouldn't be shipped inside the published jar." },
+  { "summary": "EOS unclean shutdown integration test times out now and then", "description": "The Streams integration test that covers an unclean shutdown with exactly-once fails intermittently in CI. It gives up waiting and passes on a rerun. Nothing in the failing builds touched Streams." },
+  { "summary": "Add a dry-run option when deleting topics from the command line", "description": "It would help to see which topics a pattern matches before anything is deleted. A flag that only prints the list would be enough." },
+  { "summary": "Dark mode for the metrics documentation tables", "description": "The metrics tables on the docs site are hard to read with a dark theme. Cosmetic only." }
+]

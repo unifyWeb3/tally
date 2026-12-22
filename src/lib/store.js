@@ -57,6 +57,8 @@ export async function readChain(project) {
 // ----- sample map and settings (mutable app state, not part of the record) -----
 export const getSample = async (project) => (await kvs.get(`sample:${project}`)) || null;
 export const setSample = (project, value) => kvs.set(`sample:${project}`, value);
+export const getDemo = async (project) => (await kvs.get(`demo:${project}`)) || null;
+export const setDemo = (project, value) => kvs.set(`demo:${project}`, value);
 export const getSettings = async (project) => (await kvs.get(`settings:${project}`)) || { force: { priority: false, duplicates: false } };
 export const setSettings = (project, value) => kvs.set(`settings:${project}`, value);
 export const getEvidenceSnapshot = (project, issueKey) => kvs.get(`ev:${project}:${issueKey}`);
