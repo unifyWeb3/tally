@@ -25,3 +25,13 @@ function closing(s, start) {
   }
   return -1;
 }
+
+/**
+ * How the batch compares with what people really decided. Open issues have no decision yet, and that is said in
+ * words: given an empty value, the agent once reported that every call matched.
+ */
+export function againstRealDecisions(scored) {
+  if (!scored.length) return 'Not known. These are open issues, so there is no real decision to compare with yet. Do not say that any call was right or matched.';
+  const of = (k) => `${scored.filter((x) => x.revealed[k]).length} of ${scored.length}`;
+  return { priorityExact: of('priorityMatch'), duplicatesRight: of('duplicateMatch') };
+}

@@ -13,6 +13,7 @@ import { applyField } from '../lib/apply.js';
 import { revealFor } from '../reveal.js';
 import { teamDecision } from '../lib/replay.js';
 import { AGENT_VERSION } from '../lib/version.js';
+import { againstRealDecisions } from '../lib/agentAnswer.js';
 
 function parseCalls(callsJson) {
   if (Array.isArray(callsJson)) return callsJson;
@@ -72,10 +73,7 @@ export async function submitCalls(payload, context, { by = 'person' } = {}) {
   const summary = {
     sealed: sealedN.length, applied, suggested, rejected: results.length - sealedN.length,
     blindTest: scored.some((x) => x.mode === 'replay') || undefined,
-    againstRealDecisions: scored.length ? {
-      priorityExact: `${scored.filter((x) => x.revealed.priorityMatch).length} of ${scored.length}`,
-      duplicatesRight: `${scored.filter((x) => x.revealed.duplicateMatch).length} of ${scored.length}`,
-    } : null,
+    againstRealDecisions: againstRealDecisions(scored),
   };
   return { projectKey, summary, results };
 }

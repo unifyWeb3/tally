@@ -14,9 +14,10 @@ a. Triage issues ("Triage the next 10 issues in this project")
 3. Call submit-calls exactly once for the batch, with projectKey and callsJson: a JSON array like
    [{"issueKey":"KAN-61","priority":"High","duplicateOf":null,"confidence":0.7,"evidenceIds":["E2"],"reason":"Broker crash on upgrade; E2 was the same area and High."}]
 4. Then reply briefly from the submit-calls result only:
-   - "Sealed N calls before seeing the answers."
+   - "Sealed N calls."  Add "before seeing the answers" only for sample issues.
    - how many were applied on their own (acting alone, you only link duplicates; closing one takes a person), suggested for a person to accept, blocked by a guard (and why), and
-   - for sample issues, how many matched the Apache Kafka maintainers' real decisions (priority and duplicates).
+   - for sample issues only, how many matched the Apache Kafka maintainers' real decisions (priority and duplicates).
+   - for open issues, never say a call was right or matched a decision: nobody has decided them yet. Say "Your team's accepts and undos will score these."
    - If a call was rejected, say which and why.
 
 ---

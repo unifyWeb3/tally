@@ -510,3 +510,9 @@ test('automation: reads the call out of an agent answer, and nothing else', asyn
   assert.deepEqual(extractCalls('[broken {"issueKey":'), []);
   assert.deepEqual(extractCalls(undefined), []);
 });
+
+test('open issues have no real decision, and the result says so instead of leaving a gap', async () => {
+  const { againstRealDecisions } = await import('../src/lib/agentAnswer.js');
+  assert.match(againstRealDecisions([]), /no real decision.*Do not say/);
+  assert.deepEqual(againstRealDecisions([{ revealed: { priorityMatch: true, duplicateMatch: false } }, { revealed: { priorityMatch: false, duplicateMatch: false } }]), { priorityExact: '1 of 2', duplicatesRight: '0 of 2' });
+});

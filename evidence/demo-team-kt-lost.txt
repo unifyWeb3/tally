@@ -1,0 +1,61 @@
+Tally: space KT ("kafta team"), one-atlas-y2i5b.atlassian.net, 22 December 2026, development build 4.7.0.
+Copied from the Tally page after the recorded take: Rovo triaged the 5 open issues we wrote, Tally linked
+KT-141, KT-142 and KT-143 by itself, and we undid KT-141 on purpose. That link was right; the undo was staged.
+Tally lost permission at record #93, on the first undo. The TEAM run needed two, because it had 0 wrong flags.
+
+Tally: AI triage that earns its permissions
+
+Tally is tested on issues your team already decided, without seeing the answers. A good record lets it act alone. Mistakes take that away. The rules are code, so the AI can't change them.
+
+On your issues
+Duplicates
+Must ask
+
+2 of 9 flags wrong. Found 7 of 13 real duplicates (text match found 2).
+
+Why: duplicate precision ≥ 85% (has 7 of 9 (78%)); fewer than 3 misses in the last 10 (has 3 of 10).
+
+Priority
+Must ask
+
+63% exactly right. Always picking the most common priority gets 57%. Urgent issues caught: 1 of 3.
+
+Why: at least 5 urgent issues scored (has 3); urgent recall ≥ 80% (has 1 of 3 (33%)); urgent precision ≥ 60% (has 1 of 6 (17%)).
+
+From 40 closed issues tested blind and what your team did with 5 live calls (0 accepted or kept, 1 rejected or undone, 4 waiting).
+
+Triage open issues in Rovo
+See a recorded run
+Permission won and lost
+Lost
+
+Duplicates after 41 results (record #93): duplicate precision ≥ 85% (has 7 of 9 (78%)); fewer than 3 misses in the last 10 (has 3 of 10).
+
+Earned
+
+Duplicates after 30 results (record #59): cleared every check.
+
+Demo space: the closed issues here are 140 real Apache Kafka issues, so "your team" means Kafka's maintainers. 13 of the newest 40 are duplicates, more than usual, so the test has enough to score. We wrote the 5 open ones labelled tally-staged.
+
+Practice on Apache Kafka
+Scores
+Latest calls
+Rules
+Latest calls
+Issue	Agent	Priority	Duplicate of	Confidence	What Tally did	Really decided	Sealed hash
+KT-145	v3	Low	–	0.60	priority: blocked	live issue	#90 329421f5ea…
+KT-144	v3	Medium	–	0.50	sealed	live issue	#89 592529d326…
+KT-143	v3	Medium	KT-103	0.80	priority: suggested, duplicates: linked-duplicate	live issue	#86 548d12bf24…
+KT-142	v3	Medium	KT-94	0.80	duplicates: linked-duplicate	live issue	#84 006d9cab55…
+KT-141	v3	Medium	KT-95	0.80	priority: suggested, duplicates: linked-duplicate · undo, reverted	live issue	#81 bc7e8fd049…
+KT-110	v3	Medium	KT-94	0.80	tested only	High, dup of KT-94 ✗	#79 a82098d34e…
+KT-109	v3	Low	–	0.60	tested only	Low ✓	#77 e01f15065a…
+KT-108	v3	Medium	–	0.60	tested only	Low ✗	#75 f13a3306b9…
+KT-107	v3	Low	REF-79942	0.80	tested only	Low ✗	#73 99706fca12…
+KT-106	v3	Low	–	0.70	tested only	Low ✓	#71 7eecac98cb…
+1
+2
+
+Every call was sealed before its answer was read. Record intact: 93 entries, latest call
+
+329421f5ea73
