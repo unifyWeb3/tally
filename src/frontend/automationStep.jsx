@@ -1,11 +1,12 @@
 import React from 'react';
 import ForgeReconciler, { Label, Stack, Text, Textfield, useProductContext } from '@forge/react';
-import { events, view } from '@forge/bridge';
+import { view } from '@forge/bridge';
 import { stepInputs } from '../lib/stepInputs.js';
 
 // The boxes hold their own text. Jira re-checks the rule after every save, and a form tied to the saved inputs
-// would jump back to the old value while the admin is still typing.
-function StepForm({ saved, isValidating }) {
+// would jump back to the old value while the admin is still typing. For the same reason they aren't disabled during
+// the check: that takes the cursor away after one letter.
+function StepForm({ saved }) {
   const start = React.useRef(stepInputs(saved)).current;
   const [values, setValues] = React.useState(start.values);
   // A new step opens with empty inputs. Save the two smart values for it, so it works without typing anything.
@@ -15,7 +16,7 @@ function StepForm({ saved, isValidating }) {
   const field = (name, label) => (
     <Stack space="space.050">
       <Label labelFor={name}>{label}</Label>
-      <Textfield id={name} name={name} value={values[name]} isRequired isDisabled={isValidating} onChange={change(name)} />
+      <Textfield id={name} name={name} value={values[name]} isRequired onChange={change(name)} />
     </Stack>
   );
   return (
@@ -29,12 +30,7 @@ function StepForm({ saved, isValidating }) {
 
 const App = () => {
   const context = useProductContext();
-  const [isValidating, setIsValidating] = React.useState(false);
-  React.useEffect(() => {
-    const sub = events.on('AUTOMATION_ACTION_VALIDATE_RULE_EVENT', (e) => setIsValidating(!!e?.isValidating));
-    return () => { sub.then((s) => s.unsubscribe()); };
-  }, []);
-  return context ? <StepForm saved={context.extension?.data?.inputs} isValidating={isValidating} /> : <Text>Loading…</Text>;
+  return context ? <StepForm saved={context.extension?.data?.inputs} /> : <Text>Loading…</Text>;
 };
 
 ForgeReconciler.render(<React.StrictMode><App /></React.StrictMode>);
