@@ -4,10 +4,13 @@
 
 # Tally
 
-### Atlassian lets you choose what its triage agent may do alone. **Tally's own agent has to earn it.**
+### AI can triage your Jira issues without asking. **How far should you trust it?**
 
-A Forge app for Jira and Rovo that finds duplicates and suggests priorities. It tests itself on issues your team
-already closed, with the answers hidden, and acts without asking only where it passes. When your team rejects or
+One software team checked about 90 closures its AI was surest of: [at least one in five was wrong][vsc]. So you check
+everything yourself, or you guess.
+
+**Tally makes the AI earn it.** It is a Forge app for Jira and Rovo that finds duplicates and suggests priorities. It tests
+itself on issues your team already closed, with the answers hidden, and acts without asking only where it passes. When your team rejects or
 undoes too much of its work, it loses that permission automatically.
 
 **[Install Tally][install]** · **[Demo video and website](https://tally-for-jira.vercel.app)** · **[See a recorded run](#verify-it-yourself)** · **[Results](#results)**
@@ -21,7 +24,7 @@ undoes too much of its work, it loses that permission automatically.
 | **Category** | Apps for Software Teams. A new app: first commit 21 December 2026 |
 | **Bonus prizes entered** | Best Agents (Rovo) and Atlassian MCP |
 | **Rovo agent** | [`rovo:agent`](manifest.yml) with three actions: get a batch, submit calls, read the record |
-| **Atlassian MCP** | [`rovo:mcp`](manifest.yml), read-only: other AI clients can ask what Tally has earned ([example](evidence/mcp-external-client.txt)) |
+| **Atlassian MCP** | [`rovo:mcp`](manifest.yml), read-only: an AI coding tool can check whether a bug is already reported, or ask what Tally has earned ([tools and setup](docs/mcp.md)), plus a [skill file](skills/check-before-filing/SKILL.md) |
 | **Jira** | `jira:projectPage`, `jira:issuePanel`, an issue-updated `trigger` and a daily `scheduledTrigger` |
 | **Jira Automation** | `automation:actionProvider`: a step that seals the agent's call on each new issue ([test run](evidence/automation-team-146.txt)) |
 | **Forge storage** | Every call and result, in a hash chain ([`src/lib/chain.js`](src/lib/chain.js)) |
@@ -147,9 +150,7 @@ Tally's page shows whole percentages, so 23 of 40 (57.5%) appears there as 57%, 
 | The record | Checked every time it is used | Tamper-evident, not tamper-proof. Nothing outside the app anchors it, so cutting off the newest entries would go unnoticed. TEAM's raw records are in this repo; for KT we have only the text of Tally's page. |
 | "By itself" | No person approves the individual link | In chat, Rovo still asks you to confirm each batch. |
 | New issues as they arrive | A Jira Automation flow ran Tally on a new issue with nobody in chat, and left a suggestion ([log](evidence/automation-team-146.txt)) | Tested once, in a space that had lost its permission. We haven't seen a flow link an issue by itself yet. |
-| MCP | `get-record` answered a client outside Atlassian | Read-only on purpose, and off until a site admin turns on Tally's tools under Connected apps. |
-
-To connect a client: `claude mcp add --transport http tally https://mcp.atlassian.com/forge/2d507bac-1604-4a41-b0bb-27d8ec5c1a71`
+| MCP | `get-record` answered a client outside Atlassian | Read-only on purpose, and off until a site admin turns it on. The other three tools have unit tests but no outside call yet ([setup](docs/mcp.md)). |
 
 ## Repository layout
 
@@ -161,6 +162,7 @@ To connect a client: `claude mcp add --transport http tally https://mcp.atlassia
 | [`src/lib/`](src/lib) | Blind test, seal, scoring, permission and guards |
 | [`src/frontend/`](src/frontend) | The Tally page and issue panel (UI Kit) |
 | [`src/data/`](src/data) | Kafka issues, the answer key and the recorded run |
+| [`skills/`](skills) | A skill file for AI clients that use Tally's MCP server |
 | [`scripts/`](scripts) | How the Kafka data was fetched and cleaned |
 | [`evidence/`](evidence) | Records and logs copied from real runs |
 | [`test/`](test) | The tests |
@@ -184,6 +186,7 @@ belong to their authors; see [NOTICE.md](NOTICE.md). Apache Kafka is a trademark
 Tally is not affiliated with or endorsed by Apache or Atlassian.
 
 [install]: https://developer.atlassian.com/console/install/2d507bac-1604-4a41-b0bb-27d8ec5c1a71?signature=AYABeGgbkJH7GGEL4m7pyFmzPlIAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBar9IN%2BIoTpHEDQZ66KcZZAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDL2WMWWr7RyDeJ%2BkkAIBEIA73WduRQ7qczqypsXlU%2FXe1w%2BsWXx%2BcrVPKtaeshDB%2FIiM%2BcfQmpG7hjC%2FQZVmLKHL2xWapQTzeu%2F%2FiyUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFXJ1cWDi2LV02Koq5EkvsMAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMIy58d9lSUNrnC%2BVDAgEQgDun1ZbhegfKxLI2SQMUXIG5oU5swZd%2B9DwBHnuuS1jBRUS%2BY%2Ff17U%2BMPYOigTcSdDpFJB%2BD14KuviVLYgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARRtOO4ElymIjkQs%2FoumbwYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwKLqcEFTZvRGIAsIcCARCAO0UNBZ4x8PHMO44NJXHxtV1E045diSbgXYNU%2FyiHTAw8yOCP2TJFuHdbg8HBw7hJtR1hTya0pW%2FCG5yaAgAAAAAMAAAQAAAAAAAAAAAAAAAAAIB0K5%2Bl71b2WO3cN7ysLQX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJm6QA9WDkLc%2FPUsFYY%2BSjPRqYU%2B1mIN6ty3XnsGQR4HrbpN7tqVz94aDxmDNEgrHnETYAgRvDk0IMrYQ1EFrhwX%2Bs%3D&product=jira
+[vsc]: https://code.visualstudio.com/blogs/2026/12/10/vscode-sweeper
 [jta]: https://www.atlassian.com/blog/Jira/introducing-jira-triage-agent
 [rovo-access]: https://support.atlassian.com/organization-administration/docs/manage-rovo-access/
 [forge-cli]: https://developer.atlassian.com/platform/forge/getting-started/

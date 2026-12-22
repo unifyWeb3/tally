@@ -12,7 +12,7 @@ License doesn't cover them.
   descriptions are cut, and Kafka's priorities are mapped to Jira's five standard names.
 - **Where each one came from:** the original keys are in `src/data/answer-key.json` and `src/data/demo-backlog.json`.
   Put a key after `https://issues.apache.org/jira/browse/` to open the original.
-- **Terms:** the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) says contributions submitted to
+- **Terms:** the [Apache License 2.0](LICENSES/Apache-2.0.txt) says contributions submitted to
   Apache, including through its issue tracker, are under that licence. We read that as covering these issues. The
   Apache Software Foundation has not confirmed it to us.
 
