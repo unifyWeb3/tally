@@ -4,13 +4,17 @@
 
 **Who it helps:** Jira team leads who want to know whether they can let the AI set priority or close duplicates without asking, and for which field.
 
-**One real result:** Tally triaged 60 real Apache Kafka issues (agent v3, space TL2). For **duplicates** it was right on 7 of the 7 it called (100% precision) and found 7 of 15 (47% recall). The text-match baseline managed 57% precision. Duplicates earned the right to act on their own after 30 scored calls. For **priority** it got 48% exactly right, against 52% for "always Medium" and 42% for text match, so priority **still asks first**. Tally reports that loss on its own page.
+**One real result:** Tally triaged 60 real Apache Kafka issues (agent v3, space TL2).
+- **Duplicates earned autonomy.** All 7 duplicates it called were right; the text-match baseline managed 57% precision. It found 6 of the 9 early-dated duplicates, which are easier, and only 1 of the 6 later ones. When it names a duplicate you can trust it, but it still misses many.
+- **Priority still asks first.** It was exactly right 48% of the time, against 52% for "always Medium" and 42% for text match. Tally reports that loss on its own page.
 
 - **Install link (Jira):** [Install Tally](https://developer.atlassian.com/console/install/2d507bac-1604-4a41-b0bb-27d8ec5c1a71?signature=AYABeGgbkJH7GGEL4m7pyFmzPlIAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBar9IN%2BIoTpHEDQZ66KcZZAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDL2WMWWr7RyDeJ%2BkkAIBEIA73WduRQ7qczqypsXlU%2FXe1w%2BsWXx%2BcrVPKtaeshDB%2FIiM%2BcfQmpG7hjC%2FQZVmLKHL2xWapQTzeu%2F%2FiyUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFXJ1cWDi2LV02Koq5EkvsMAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMIy58d9lSUNrnC%2BVDAgEQgDun1ZbhegfKxLI2SQMUXIG5oU5swZd%2B9DwBHnuuS1jBRUS%2BY%2Ff17U%2BMPYOigTcSdDpFJB%2BD14KuviVLYgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARRtOO4ElymIjkQs%2FoumbwYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwKLqcEFTZvRGIAsIcCARCAO0UNBZ4x8PHMO44NJXHxtV1E045diSbgXYNU%2FyiHTAw8yOCP2TJFuHdbg8HBw7hJtR1hTya0pW%2FCG5yaAgAAAAAMAAAQAAAAAAAAAAAAAAAAAIB0K5%2Bl71b2WO3cN7ysLQX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJm6QA9WDkLc%2FPUsFYY%2BSjPRqYU%2B1mIN6ty3XnsGQR4HrbpN7tqVz94aDxmDNEgrHnETYAgRvDk0IMrYQ1EFrhwX%2Bs%3D&product=jira)
 - **Demo video (under 3 minutes):** TODO
 - **Acting on its own, live:** after duplicates earned autonomy, Tally linked a new issue, TL2-273, as a duplicate of TL2-5 and closed it, with nobody pressing Accept. It left that issue's priority as a suggestion, because priority hasn't earned autonomy. (TL2-273 is an issue we wrote for the demo. The demo site is private; the log is in `evidence/live-autoapply-TL2-273.txt`.)
 
-## Try it in 2 minutes
+## Try it
+
+In our own run, loading the sample took about 2 minutes, and all six batches took about 10 minutes more. You see scored calls after the first batch.
 
 You need a Jira Cloud site with Rovo enabled (a developer, demo or paid site), and you need to be a site admin. Tally loads its Apache Kafka sample into a fresh company-managed space that you create, so nothing in your existing spaces changes.
 
@@ -27,12 +31,16 @@ You need a Jira Cloud site with Rovo enabled (a developer, demo or paid site), a
 - **Sealed before revealed.** `submit-calls` appends each call to an append-only chain in Forge storage (SHA-256, write-once keys). Only then does it read the maintainers' decision from the answer key. The page checks the chain on every load. If the chain breaks, all autonomy is frozen.
 - **Scored against real decisions and two baselines.** The baselines are "always the most common priority, never a duplicate" and a text-match guess built from the same evidence the agent saw.
 - **Earned autonomy, per field.** A field needs at least 30 scored calls, has to beat both baselines, and has to clear precision and recall bars (duplicate precision of at least 85%; urgent recall of at least 80% and urgent precision of at least 60%). Three misses in the last 10 calls drop it back to asking first. An admin can force a field back to asking first at any time.
-- **Guards.** Tally never lowers a priority a person set. A duplicate target must be older than the issue and in the same project. A blocked call is still sealed and scored. Every applied change stores what it replaced, so **Undo** restores it exactly.
-- **Built on:** a Forge Rovo agent with three actions (`get-batch`, `submit-calls`, `get-record`), a UI Kit project page and issue panel, an issue-updated trigger that records when a person reverts an auto-applied change, and a daily scheduled sweep. Scopes: `read:jira-work`, `write:jira-work`, `storage:app`. It makes no external calls and uses no Forge LLM.
+- **Guards.** Tally never lowers a priority a person set, including one chosen when the issue was created, and leaves alone any level it can't rank, such as a custom "Critical". A duplicate target must be older than the issue and in the same project. A blocked call is still sealed and scored. Every applied change stores what it replaced, so **Undo** restores it exactly.
+- **No account IDs stored.** Records say "a person" or "Tally", never who. (Calls sealed in our own demo spaces before this change still hold them.)
+- **Built on:** a Forge Rovo agent with three actions (`get-batch`, `submit-calls`, `get-record`), the same actions exposed as a Rovo MCP server (`rovo:mcp`), a UI Kit project page and issue panel, an issue-updated trigger that records when a person reverts an auto-applied change, and a daily scheduled sweep. Scopes: `read:jira-work`, `write:jira-work`, `storage:app`. It makes no external calls and uses no Forge LLM.
 
 ## Method and honest history
 
 - **Data.** Public Apache Kafka Jira issues, with each one's original report date. History issues carry the maintainers' outcome. Test issues carry no outcome, and their original Apache key is shown only after the call is sealed. Only issues reported earlier count as evidence. The answer key is imported only by `src/reveal.js`, which refuses any call that is not already sealed.
+- **Known bias in the sample.** All 9 test issues dated before July 2026 are real duplicates, against 6 of the 51 dated later. The early ones also have fewer than ten earlier issues to compare with in most cases, so they are easier. That is why the result above is split. One issue's description also says "closed in favor of [link removed]", which hints at the answer.
+- **The agent sees results between batches.** Each batch's report includes the maintainers' decisions, so later batches in the same chat may learn from earlier ones. No call is ever scored on an answer shown before it was sealed.
+- **Evidence.** The full record and the split are in `evidence/tl2-v3-track-record.txt`.
 - **Earlier versions.** An earlier space, TAL, holds versions v1 to v3 and stays on the record.
   - v1 had a bug: the evidence search returned no earlier issues for 9 of the first 10.
   - v2 fixed the evidence search and gave the agent the project's real priority rates.
@@ -43,7 +51,7 @@ You need a Jira Cloud site with Rovo enabled (a developer, demo or paid site), a
 ## Limits
 
 - Priority has not earned autonomy on this data: "always Medium" is a strong baseline for Kafka.
-- 60 test issues and 15 real duplicates make a small sample, so a single call moves the percentages a lot.
+- Duplicate recall on later-dated issues is low (1 of 6), and with 15 real duplicates in all, a single call moves the percentages a lot.
 - Tally only links duplicates to issues already in the same Jira space.
 - Scoring on live issues comes from what the team later does (keeps, accepts or reverts the change), which takes days to show.
 - It needs Rovo. The project page works without Rovo, but nothing gets triaged.
