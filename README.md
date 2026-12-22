@@ -4,10 +4,11 @@
 
 # Tally
 
-### Atlassian lets you choose what AI triage may do alone. **Tally makes it earn that.**
+### Atlassian lets you choose what its triage agent may do alone. **Tally's own agent has to earn it.**
 
-A Forge app for Jira and Rovo. It tests its AI on issues your team already closed, with the answers hidden,
-and lets it act alone only where it passes. When it gets things wrong, it loses that permission by itself.
+A Forge app for Jira and Rovo that finds duplicates and suggests priorities. It tests itself on issues your team
+already closed, with the answers hidden, and acts without asking only where it passes. When your team rejects or
+undoes too much of its work, it loses that permission automatically.
 
 **[Install Tally][install]** · Demo video: TODO · **[See a recorded run](#verify-it-yourself)** · **[Results](#results)**
 
@@ -17,7 +18,7 @@ and lets it act alone only where it passes. When it gets things wrong, it loses 
 
 | | |
 | --- | --- |
-| **Category** | Apps for Software Teams |
+| **Category** | Apps for Software Teams. A new app: first commit 21 December 2026 |
 | **Bonus prizes entered** | Best Agents (Rovo) and Atlassian MCP |
 | **Rovo agent** | [`rovo:agent`](manifest.yml) with three actions: get a batch, submit calls, read the record |
 | **Atlassian MCP** | [`rovo:mcp`](manifest.yml), read-only: other AI clients can ask what Tally has earned ([example](evidence/mcp-external-client.txt)) |
@@ -48,7 +49,7 @@ ties its freedom to its results. That is the part Tally adds.
 3. Press **See a recorded run**. It replays 97 real records from our demo space: tested, acted alone, undone, permission
    lost. The scores you see are worked out from those records by the [same code](src/lib/recordedRun.js) that runs live.
 
-**The full loop, about 15 minutes, needs Rovo.** Jira must show an **Ask Rovo** button at the top right. If it doesn't, an
+**The full loop needs Rovo.** Jira must show an **Ask Rovo** button at the top right. If it doesn't, an
 organization admin can [check Rovo's access][rovo-access], or anyone with the Forge CLI can get a free Atlassian demo
 site with `forge site provision`.
 
@@ -56,7 +57,8 @@ site with `forge site provision`.
    open ones we wrote. It takes about three minutes. Skip this if your space already has closed issues.
 2. Press **Test Tally in Rovo**. Each run tests 10 closed issues and changes nothing in Jira. A field needs 30 results,
    so run it at least three times, then press **Refresh**.
-3. Each field now says **May act alone** or **Must ask**, and why.
+3. Each field now says **May act alone** or **Must ask**, and why. Results vary: if Duplicates says **Must ask**, Tally will
+   only suggest links, and the recorded run shows permission being earned and lost.
 4. Press **Triage open issues in Rovo**. Rovo asks you to confirm before the calls go to Tally. Where Tally has
    permission it links duplicates itself. Everywhere else it suggests.
 5. Open a linked issue, select the apps button under its title, then **Tally call**, and press **Undo duplicate**. Back
@@ -105,7 +107,7 @@ They show how much results vary from run to run. They are not two different data
 | Duplicate flags that were wrong | **1 of 8** | **0 of 7** | 1 of 3 | none flagged |
 | Real duplicates found | **7 of 13** | **7 of 13** | 2 of 13 | 0 of 13 |
 | **Duplicates: may it act alone?** | **Yes**, after 30 results | **Yes**, after 30 results | | |
-| Priority exactly right | 63% | 57% | 57% | 57% |
+| Priority exactly right | 25 of 40 | 23 of 40 | 23 of 40 | 23 of 40 |
 | Urgent issues caught | 1 of 3 | 1 of 3 | 0 of 3 | 0 of 3 |
 | Urgent calls that were right | 1 of 6 | 1 of 7 | | |
 | **Priority: may it act alone?** | **No** | **No** | | |
@@ -115,9 +117,12 @@ They show how much results vary from run to run. They are not two different data
 
 **What went wrong, and what this doesn't prove**
 
+- **Kafka's issues are public,** so the AI model may have seen them in training. Your own issues wouldn't have that problem.
+- **A third of the test issues are duplicates,** far more than usual. That makes wrong flags less likely than on normal issues.
 - **It misses almost half the duplicates.** 6 of 13 in each run. A missed one stays open for a person.
 - **Priority failed.** In TEAM it only tied with always saying "Medium".
-- **The undos were staged.** We undid correct links on purpose, to test losing permission.
+- **The undos were staged.** We undid correct links on purpose. That shows Tally reacts to your team's disagreement, not that
+  it catches its own mistakes.
 - **We wrote the issues it linked alone,** to resemble older ones.
 - **Seven or eight flags is a small sample.** It passes our bar but doesn't prove the true rate is above 85%.
 - **No real team has used it yet,** so we haven't measured wrong flags on live issues.
@@ -126,6 +131,8 @@ They show how much results vary from run to run. They are not two different data
 
 An earlier [practice run](docs/practice-run.md) on 60 other Kafka issues earned duplicates, lost it and earned it back.
 On priority it scored 48%, below the 52% of always saying "Medium".
+
+Tally's page shows whole percentages, so 23 of 40 (57.5%) appears there as 57%, and 25 of 40 as 63%.
 
 ## What's real and what's simplified
 
