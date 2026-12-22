@@ -21,4 +21,4 @@ Sealed 1 call before seeing the answers. Applied on their own: 1 (duplicates). S
 
 ## Rovo Studio check of the rovo:mcp tools (development 2.9.0, 2026-12-22)
 - A custom agent ("Tally Test") lists Tally's three tools and answered "Show the TL2 track record" correctly.
-- Not yet tested: the same tools from an MCP client outside Atlassian.
+- From an MCP client outside Atlassian: see mcp-external-client.txt.

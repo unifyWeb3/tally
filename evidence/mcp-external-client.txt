@@ -1,0 +1,50 @@
+# Tally's rovo:mcp server, called from a client outside Atlassian (Claude Code), 2026-12-22
+
+App: Tally, development environment, on the private demo site.
+Admin setting: Atlassian Administration > Apps > Sites > (site) > Connected apps > Tally > Tools >
+  "Expose tools to MCP-compatible apps: Enabled" (it is off by default).
+Command: claude mcp add --transport http tally https://mcp.atlassian.com/forge/2d507bac-1604-4a41-b0bb-27d8ec5c1a71
+Then /mcp to sign in and pick the site, and a request for TL2's track record.
+
+Matching line in the app's own Forge log:
+INFO 2026-12-22T05:25:55.262Z c9153f68-cc54-4ee8-8c76-214196f42e20 permissions TL2: {"browse":true,"edit":true,"admin":true,"projectAdmin":false,"jiraAdmin":true}
+
+Only the read-only tool (get-record) is shown here. get-batch and submit-calls were not called from outside.
+
+## The client's answer, word for word (the client model's summary of the tool result)
+
+The tally server returned TL2's record for agent v3. Tally hasn't earned autonomy on priority, but it has on duplicates. The record chain is intact, with 190 records.
+
+It covers 60 sample calls, scored against the Apache Kafka maintainers' real decisions. 61 calls are sealed in total.
+
+Priority: kept back, asks first
+
+┌──────────────────┬───────────────┬───────────────┬────────────┬─────────────────────┐
+│     Measure      │     Tally     │ Always-Medium │ Text match │ Needed for autonomy │
+├──────────────────┼───────────────┼───────────────┼────────────┼─────────────────────┤
+│ Urgent recall    │ 57% (4 of 7)  │ 0%            │ 29%        │ 80%                 │
+├──────────────────┼───────────────┼───────────────┼────────────┼─────────────────────┤
+│ Urgent precision │ 40% (4 of 10) │ not reported  │ 18%        │ 60%                 │
+├──────────────────┼───────────────┼───────────────┼────────────┼─────────────────────┤
+│ Exact match      │ 48%           │ 52%           │ 42%        │ –                   │
+├──────────────────┼───────────────┼───────────────┼────────────┼─────────────────────┤
+│ Within one level │ 90%           │ 93%           │ 82%        │ –                   │
+└──────────────────┴───────────────┴───────────────┴────────────┴─────────────────────┘
+
+"Urgent" means a real priority of Highest or High. Tally misses both urgent thresholds, and always answering Medium beats it on exact match and within one level.
+
+Duplicates: earned, acts on its own
+
+┌───────────┬───────────────┬───────────────┐
+│  Measure  │     Tally     │  Text match   │
+├───────────┼───────────────┼───────────────┤
+│ Recall    │ 47% (7 of 15) │ 27% (4 of 15) │
+├───────────┼───────────────┼───────────────┤
+│ Precision │ 100% (7 of 7) │ 57%           │
+└───────────┴───────────────┴───────────────┘
+
+Tally made no false duplicate calls, but it still misses about half of the real ones.
+
+Live issues: there is only 1 call, still waiting for a decision, so the record says nothing yet about live performance.
+
+The samples are small: 7 urgent issues and 7 duplicate calls. One or two different outcomes would move these percentages a lot, including the 100% precision.
