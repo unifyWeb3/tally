@@ -286,7 +286,7 @@ test('baseline: text match calls a duplicate only with enough shared terms and c
 // ---- v2: evidence ranking, base rates, agent versions ----
 import { rankBySimilarity, baseRates, searchTerms } from '../src/lib/evidence.js';
 import { AGENT_VERSION } from '../src/lib/version.js';
-import { buildRecord, recordText } from '../src/lib/record.js';
+import { buildRecord, recordText, permissionReport } from '../src/lib/record.js';
 
 test('rankBySimilarity puts the same failure first and drops unrelated issues', () => {
   const issue = { summary: 'Consumer rebalance hangs after broker restart', description: 'The consumer group never finishes rebalancing.' };
@@ -479,4 +479,24 @@ test('record text: a space with no practice shows its own losses and never claim
   assert.ok(!/beats both baselines|v3: 0 sample/.test(t), t);
   assert.match(t, /2 of 12 flags wrong/);
   assert.match(t, /Record chain: intact/);
+});
+
+test('check-permission: earned, lost, untested and broken records all answer plainly, for Tally only', () => {
+  const ask = (recs, field, opts) => permissionReport(buildRecord(recs, opts), 'TEAM', field);
+  const earned = ask(chainAll(blind(30)), 'duplicate');
+  assert.equal(earned.permission, 'may act alone');
+  assert.deepEqual([earned.numbers.flags, earned.numbers.wrongFlags], [10, 0]);
+  assert.equal(earned.lastChange.to, 'earned');
+  assert.match(earned.scope, /nothing about any other agent/);
+  const lost = ask(chainAll([...blind(30), ...liveCall(1, 'reverted'), ...liveCall(2, 'reverted'), ...liveCall(3, 'reverted')]), 'duplicates');
+  assert.equal(lost.permission, 'must ask');
+  assert.equal(lost.lastChange.to, 'lost');
+  assert.match(ask([], 'priority').reason, /Not tested/);
+  assert.equal(ask(chainAll(blind(30, 'sample')), 'duplicates').permission, 'must ask');
+  assert.equal(ask(chainAll(blind(30)), 'duplicates', { force: { duplicates: true } }).permission, 'must ask');
+  const c = chainAll(blind(30)); c[3] = { ...c[3], priority: 'High' };
+  const broken = ask(c, 'duplicates');
+  assert.equal(broken.permission, 'must ask');
+  assert.match(broken.reason, /record broken/);
+  assert.match(ask([], 'assignee').error, /duplicates/);
 });

@@ -18,6 +18,7 @@ modules:
       name: Tally triage record
       tools:
         - get-record
+        - check-permission
   action:
     - key: get-batch
       name: Get batch to triage
@@ -67,6 +68,22 @@ modules:
           type: string
           required: true
           description: The Jira project key.
+    - key: check-permission
+      name: Check Tally's permission
+      function: checkPermission
+      actionVerb: GET
+      description: Read-only. Says whether the Tally triage agent may currently act alone or must ask a person, for one field in one Jira project, with the reason and the numbers behind it. It reports Tally's own permission only and says nothing about any other agent.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN.
+        field:
+          title: Field
+          type: string
+          required: true
+          description: Either "duplicates" or "priority".
   jira:projectPage:
     - key: tally-project-page
       resource: project-page
@@ -100,6 +117,8 @@ modules:
       handler: index.submitCalls
     - key: getRecord
       handler: index.getRecord
+    - key: checkPermission
+      handler: index.checkPermission
     - key: resolver
       handler: index.resolver
     - key: issueUpdated

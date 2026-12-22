@@ -196,3 +196,35 @@ export function recordText(rec, projectKey) {
   lines.push(...rec.history.map((h) => `Practice: ${h.to === 'auto' ? 'earned' : 'LOST'} ${h.field} after ${h.at} calls (record #${h.seq}): ${h.why}.`));
   return [...lines, ...liveLine].join('\n');
 }
+
+const FIELD_NAMES = { duplicate: 'duplicates', duplicates: 'duplicates', priority: 'priority' };
+
+/**
+ * May Tally act alone on one field of this project right now? Read-only answer for other AI clients.
+ * It covers Tally's own calls on the project's own issues, and says nothing about any other agent.
+ */
+export function permissionReport(rec, projectKey, fieldInput) {
+  const field = FIELD_NAMES[String(fieldInput || '').trim().toLowerCase()];
+  if (!field) return { error: 'field must be "duplicates" or "priority".' };
+  const { own, chain, config } = rec;
+  const d = own.autonomy[field];
+  const a = own.scores.agent, m = own.scores.mode, t = own.scores.text;
+  const scored = a.nBy[field];
+  const last = own.history.filter((h) => h.field === field).at(-1) || null;
+  const numbers = field === 'duplicates'
+    ? { scoredCalls: scored, flags: a.duplicates.called, wrongFlags: a.duplicates.called - a.duplicates.right, realDuplicatesFound: a.duplicates.found, realDuplicates: a.duplicates.truth, foundByTextMatch: t.duplicates.found }
+    : { scoredCalls: scored, exactlyRight: a.priority.exactN, exactlyRightIfAlwaysMostCommon: m.priority.exactN, urgentIssues: a.priority.urgentTruth, urgentCaught: a.priority.urgentHit, urgentCalls: a.priority.urgentCalled, urgentCallsRight: a.priority.urgentRight };
+  return {
+    agent: 'Tally triage', project: projectKey, field,
+    permission: d.mode === 'auto' ? 'may act alone' : 'must ask',
+    allows: d.mode === 'auto'
+      ? (field === 'duplicates' ? 'Tally may link a duplicate by itself. Closing an issue still takes a person.' : 'Tally may set priority by itself, but never lowers one a person set.')
+      : 'Tally may only suggest. A person decides.',
+    reason: d.mode === 'auto' ? `Cleared every check on ${scored} scored calls.` : scored ? `${d.reasons.join('; ')}.` : 'Not tested on this project\'s issues yet.',
+    numbers,
+    lastChange: last ? { to: last.to === 'auto' ? 'earned' : 'lost', afterResults: last.at, record: last.seq } : null,
+    record: chain.ok ? `intact, ${chain.length} entries` : `broken at entry ${chain.brokenAt}`,
+    bar: { scoredCalls: config.minScored, ...config[field] },
+    scope: 'Covers Tally\'s own calls on this project only. It says nothing about any other agent.',
+  };
+}
