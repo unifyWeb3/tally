@@ -53,7 +53,7 @@ In a space with real closed issues, skip step 3.
 | Real duplicates found | **7 of 13** | 2 of 13 | 0 of 13 |
 | Priority exactly right | 57% | 57% | 57% |
 
-Duplicates earned permission after 30 results. Tally then linked 3 new issues we wrote to resemble older ones, by itself. Priority must still ask: it only ties with always saying Medium, and it caught 1 of 3 urgent issues.
+Duplicates earned permission after 30 results. Tally then linked 3 new issues we wrote to resemble older ones, by itself. We then undid two of those links to test the other direction, and Tally lost permission at the second undo ([record](evidence/demo-team-permission-lost.txt)). Priority must still ask: it only ties with always saying Medium, and it caught 1 of 3 urgent issues.
 
 **Practice run** on 60 other Apache Kafka issues (agent v3), scored against what Kafka's maintainers decided:
 

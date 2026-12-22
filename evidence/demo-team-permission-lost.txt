@@ -1,0 +1,20 @@
+Demo team TEAM on one-atlas-y2i5b.atlassian.net, development build, 22 Dec 2026.
+
+1. Blind test: 40 closed Kafka issues, 13 of them duplicates. Duplicates: 0 of 7 flags wrong, 7 of 13 found
+   (text match found 2). Priority: 57% exact, the same as always the most common priority. Duplicates earned
+   permission after 30 results (record #59).
+2. "Triage the next 10 issues in this project": Tally linked TEAM-141, 142 and 143 by itself.
+3. We then pressed "Undo duplicate" on TEAM-141 and TEAM-142. The undos were staged: the links were right.
+   Permission was lost at the second one (record #97).
+
+Tally's own reply afterwards, as pasted from Rovo chat:
+
+  Your Issues (TEAM). My record is based on 40 closed issues tested blindly and 5 live calls.
+  Duplicates: I am KEPT BACK and must ask first. My precision is 78% (7 of 9), which is below the 85% requirement.
+  I also have 3 misses in the last 10 calls, exceeding the limit of 2. I previously earned autonomy for duplicates
+  at record #59 but LOST it at record #97.
+  Priority: I am KEPT BACK and must ask first. I have only scored 3 urgent issues (5 are required), and my
+  performance on those is low: 33% recall and 14% precision. My exact match rate is 57%.
+
+The reply also said Tally loses to the baselines on duplicate precision. That was wrong: text match had 2 of 3 right.
+The record text only listed baseline losses for practice runs, so the agent filled the gap. Fixed the same day.

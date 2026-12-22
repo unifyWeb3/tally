@@ -471,3 +471,12 @@ test('isEarlier: issues created in one bulk call are ordered by issue number', (
   assert.equal(isEarlier(at('D-10', '2026-12-22T08:00:01.200Z'), at('D-9', '2026-12-22T08:00:01.500Z')), false);
   assert.equal(isEarlier(at('D-10', '2026-12-22T08:00:00.000Z'), at('D-9', '2026-12-22T09:00:00.000Z')), true);
 });
+
+test('record text: a space with no practice shows its own losses and never claims a practice win', () => {
+  const t = recordText(buildRecord(chainAll([...blind(30), ...liveCall(1, 'reverted'), ...liveCall(2, 'reverted')])), 'TEAM');
+  assert.match(t, /PRACTICE .*not run in this space/);
+  assert.match(t, /Where Tally does not beat a baseline: .*exact priority: always the most common priority 100% vs Tally 100% \(tie\)/);
+  assert.ok(!/beats both baselines|v3: 0 sample/.test(t), t);
+  assert.match(t, /2 of 12 flags wrong/);
+  assert.match(t, /Record chain: intact/);
+});

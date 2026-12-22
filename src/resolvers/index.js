@@ -33,7 +33,7 @@ resolver.define('getProjectState', async (req) => {
     sampleInfo: SAMPLE_INFO,
     demo: demo ? { next: demo.next, done: demo.done, total: DEMO_INFO.closed + DEMO_INFO.open, warnings: demo.warnings || [] } : null,
     demoInfo: DEMO_INFO,
-    record: { chain: rec.chain, scores: rec.scores, autonomy: rec.autonomy, own: { scores: rec.own.scores, autonomy: rec.own.autonomy, replayed: rec.own.replayed, scored: rec.own.scored, history: rec.own.history }, history: rec.history, live: rec.live, recent: rec.recent, counts: rec.counts, config: rec.config, versions: rec.versions, currentVersion: rec.currentVersion, losses: losses(rec.scores) },
+    record: { chain: rec.chain, scores: rec.scores, autonomy: rec.autonomy, own: { scores: rec.own.scores, autonomy: rec.own.autonomy, replayed: rec.own.replayed, scored: rec.own.scored, history: rec.own.history, losses: losses(rec.own.scores) }, history: rec.history, live: rec.live, recent: rec.recent, counts: rec.counts, config: rec.config, versions: rec.versions, currentVersion: rec.currentVersion, losses: losses(rec.scores) },
   };
 });
 

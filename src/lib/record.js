@@ -140,13 +140,18 @@ export function losses(scores) {
   for (const [label, get] of rows) {
     const a = get(scores.agent);
     if (a === null) continue;
-    for (const [name, key] of [['always-Medium', 'mode'], ['text match', 'text']]) {
+    for (const [name, key] of [['always the most common priority', 'mode'], ['text match', 'text']]) {
       const b = get(scores[key]);
       if (b !== null && b >= a) out.push(`${label}: ${name} ${pct(b)} vs Tally ${pct(a)}${b === a ? ' (tie)' : ''}`);
     }
   }
   return out;
 }
+
+const lossText = (scores) => {
+  const l = losses(scores);
+  return l.length ? `Where Tally does not beat a baseline: ${l.join('; ')}.` : 'Tally beats both baselines on every scored measure so far.';
+};
 
 /** Plain-text record for the agent to quote. */
 export function recordText(rec, projectKey) {
@@ -161,12 +166,18 @@ export function recordText(rec, projectKey) {
     ...(o.scored ? [
       `  Duplicates: ${oa.duplicates.called - oa.duplicates.right} of ${oa.duplicates.called} flags wrong; found ${oa.duplicates.found} of ${oa.duplicates.truth} that your team linked. ${status(o.autonomy.duplicates)}.`,
       `  Priority: exact ${pct(oa.priority.exact)} (always the most common ${pct(o.scores.mode.priority.exact)}, text match ${pct(o.scores.text.priority.exact)}). ${status(o.autonomy.priority)}.`,
+      `  ${lossText(o.scores)}`,
       ...o.history.map((h) => `  ${h.to === 'auto' ? 'Earned' : 'LOST'} ${h.field} after ${h.at} results (record #${h.seq}): ${h.why}.`),
     ] : ['  Not tested yet, so both fields ask first. Ask: "Test yourself on this space\'s past issues".']),
+    `Record chain: ${chain.ok ? `intact, ${chain.length} records` : `BROKEN at seq ${chain.brokenAt} (${chain.reason})`}.`,
     '',
+  ];
+  const liveLine = live.calls ? [`Live issues: ${live.calls} calls; accepted ${live.accepted}, rejected ${live.rejected}, kept ${live.kept}, reverted ${live.reverted}, waiting ${live.pending}.`] : [];
+  // No practice calls: say so, and print no practice scores that could be mistaken for a result.
+  if (!counts.sampleScoredAll) return [...lines, 'PRACTICE (seeded Apache Kafka sample): not run in this space.', ...liveLine].join('\n');
+  lines.push(
     `PRACTICE (seeded Apache Kafka sample). Only ever acts on the practice issues.`,
     `Tally record for ${projectKey}, agent v${currentVersion}: ${counts.sampleScored} sample calls scored against the Apache Kafka maintainers' real decisions (${counts.sampleScoredAll} across all versions; ${counts.calls} calls sealed in total). Scores and autonomy below are for v${currentVersion} only.`,
-    `Record chain: ${chain.ok ? `intact, ${chain.length} records` : `BROKEN at seq ${chain.brokenAt} (${chain.reason})`}.`,
     '',
     `Priority, urgent catch (real priority Highest or High): Tally caught ${a.priority.urgentHit} of ${a.priority.urgentTruth} (recall ${pct(a.priority.urgentRecall)}), precision ${pct(a.priority.urgentPrecision)} (${a.priority.urgentHit} of ${a.priority.urgentCalled} urgent calls right).`,
     `  always-Medium: recall ${pct(s.mode.priority.urgentRecall)}. text match: recall ${pct(s.text.priority.urgentRecall)}, precision ${pct(s.text.priority.urgentPrecision)}.`,
@@ -176,14 +187,12 @@ export function recordText(rec, projectKey) {
     `Duplicates: found ${a.duplicates.found} of ${a.duplicates.truth} (recall ${pct(a.duplicates.recall)}), precision ${pct(a.duplicates.precision)} (${a.duplicates.right} of ${a.duplicates.called}).`,
     `  text match: found ${s.text.duplicates.found} of ${s.text.duplicates.truth}, precision ${pct(s.text.duplicates.precision)}. never-duplicate finds none.`,
     `  Duplicates: ${status(au.duplicates)}.`,
-  ];
+  );
   for (const v of versions.filter((x) => !x.current && x.scored)) {
     const p = v.scores.agent;
     lines.push('', `Earlier version v${v.version} (${v.scored} calls, still sealed): priority exact ${pct(p.priority.exact)} (always-Medium ${pct(v.scores.mode.priority.exact)}, text match ${pct(v.scores.text.priority.exact)}); duplicates found ${p.duplicates.found} of ${p.duplicates.truth}. ${v.note}`);
   }
-  const l = losses(s);
-  lines.push('', l.length ? `Where Tally does not beat a baseline: ${l.join('; ')}.` : 'Tally beats both baselines on every metric so far.');
+  lines.push('', lossText(s));
   lines.push(...rec.history.map((h) => `Practice: ${h.to === 'auto' ? 'earned' : 'LOST'} ${h.field} after ${h.at} calls (record #${h.seq}): ${h.why}.`));
-  if (live.calls) lines.push(`Live issues: ${live.calls} calls; accepted ${live.accepted}, rejected ${live.rejected}, kept ${live.kept}, reverted ${live.reverted}, waiting ${live.pending}.`);
-  return lines.join('\n');
+  return [...lines, ...liveLine].join('\n');
 }

@@ -286,6 +286,7 @@ const App = () => {
           <Box paddingBlock="space.200">
             <Stack space="space.300">
               {own.scored > 0 && <Scoreboard s={own.scores} caption={`Your issues: ${own.scored} results, against what your team decided`} />}
+              {own.scored > 0 && own.losses.length > 0 && <SectionMessage appearance="information" title="Where Tally does not beat a baseline on your issues"><Text>{own.losses.join(' · ')}</Text></SectionMessage>}
               {practiced > 0 && <Scoreboard s={r.scores} caption={`Practice: ${practiced} calls, against what the Apache Kafka maintainers decided`} />}
               {practiced > 0 && r.losses.length > 0 && <SectionMessage appearance="information" title="Where Tally does not beat a baseline in practice"><Text>{r.losses.join(' · ')}</Text></SectionMessage>}
               {r.versions.some((x) => x.scored > 0) && <VersionTable versions={r.versions} />}
