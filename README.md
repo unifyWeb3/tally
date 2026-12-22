@@ -44,7 +44,17 @@ In a space with real closed issues, skip step 3.
 
 ## Results
 
-Practice run on 60 real Apache Kafka issues (agent v3), scored against what Kafka's maintainers decided:
+**Blind test on a demo team** (40 closed Kafka issues, 13 of them duplicates), scored against what the maintainers really did:
+
+| | Tally | Text match | Always "Medium" |
+| --- | --- | --- | --- |
+| Duplicate flags that were wrong | **0 of 7** | 1 of 3 | none flagged |
+| Real duplicates found | **7 of 13** | 2 of 13 | 0 of 13 |
+| Priority exactly right | 57% | 57% | 57% |
+
+Duplicates earned permission after 30 results. Tally then linked 3 new issues we wrote to resemble older ones, by itself. Priority must still ask: it only ties with always saying Medium, and it caught 1 of 3 urgent issues.
+
+**Practice run** on 60 other Apache Kafka issues (agent v3), scored against what Kafka's maintainers decided:
 
 | | Tally | Text match | Always "Medium" |
 | --- | --- | --- | --- |
@@ -53,9 +63,9 @@ Practice run on 60 real Apache Kafka issues (agent v3), scored against what Kafk
 | Priority exactly right | 48% | 42% | **52%** |
 | Urgent issues caught | **4 of 7** | 2 of 7 | 0 of 7 |
 
-- **Duplicates earned permission** (on practice issues only). A missed duplicate stays open for a person, while a wrong flag disturbs a real issue, so being right counts for more than finding everything.
+- **Duplicates earned permission, lost it, and earned it back** (on practice issues only): earned after 30 calls, lost at 43 after 3 misses in 10, earned again at 47. A missed duplicate stays open for a person, while a wrong flag disturbs a real issue, so being right counts for more than finding everything.
 - **Priority did not.** It lost to always saying Medium, so it must ask.
-- **Seven flags is a small sample.** It passes our bar but doesn't prove the true rate is above 85%. We haven't measured wrong flags on a real team's live issues.
+- **Seven flags is a small sample,** in both runs. It passes our bar but doesn't prove the true rate is above 85%. We haven't measured wrong flags on a real team's live issues.
 - **Early issues were easier.** It found 6 of the 9 duplicates dated before July 2026, and only 1 of the 6 later ones.
 
 The full record is in [`evidence/tl2-v3-track-record.txt`](evidence/tl2-v3-track-record.txt). To read a record from another AI client, a site admin turns on Tally's tool under Connected apps, then: `claude mcp add --transport http tally https://mcp.atlassian.com/forge/2d507bac-1604-4a41-b0bb-27d8ec5c1a71` ([example](evidence/mcp-external-client.txt)).
