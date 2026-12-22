@@ -3,20 +3,30 @@ import ForgeReconciler, { Label, Stack, Text, Textfield, useProductContext } fro
 import { view } from '@forge/bridge';
 import { stepInputs } from '../lib/stepInputs.js';
 
-// The boxes hold their own text. Jira re-checks the rule after every save, and a form tied to the saved inputs
-// would jump back to the old value while the admin is still typing. For the same reason they aren't disabled during
-// the check: that takes the cursor away after one letter.
+// The boxes hold their own text, and it is saved when the admin pauses or leaves the box. Jira redraws this panel
+// after every save, so saving on each letter takes the cursor away.
+const PAUSE_MS = 900;
+
 function StepForm({ saved }) {
   const start = React.useRef(stepInputs(saved)).current;
   const [values, setValues] = React.useState(start.values);
   // A new step opens with empty inputs. Save the two smart values for it, so it works without typing anything.
   // Never save on opening otherwise: that would overwrite what an admin typed.
   React.useEffect(() => { if (start.wasEmpty) view.submit(start.values); }, []);
-  const change = (name) => (e) => { const next = { ...values, [name]: e.target.value }; setValues(next); view.submit(next); };
+  const latest = React.useRef(start.values);
+  const timer = React.useRef(null);
+  const save = () => { clearTimeout(timer.current); timer.current = null; view.submit(latest.current); };
+  const change = (name) => (e) => {
+    latest.current = { ...latest.current, [name]: e.target.value };
+    setValues(latest.current);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(save, PAUSE_MS);
+  };
+  const leave = () => { if (timer.current) save(); };
   const field = (name, label) => (
     <Stack space="space.050">
       <Label labelFor={name}>{label}</Label>
-      <Textfield id={name} name={name} value={values[name]} isRequired onChange={change(name)} />
+      <Textfield id={name} name={name} value={values[name]} isRequired onChange={change(name)} onBlur={leave} />
     </Stack>
   );
   return (
