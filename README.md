@@ -5,8 +5,8 @@
 **Who it helps:** Jira team leads who want to know whether they can let the AI set priority or close duplicates without asking, and for which field.
 
 **One real result:** Tally triaged 60 real Apache Kafka issues (agent v3, space TL2).
-- **Duplicates earned autonomy.** All 7 duplicates it called were right; the text-match baseline managed 57% precision. It found 6 of the 9 early-dated duplicates, which are easier, and only 1 of the 6 later ones. When it names a duplicate you can trust it, but it still misses many.
-- **Priority still asks first.** It was exactly right 48% of the time, against 52% for "always Medium" and 42% for text match. Tally reports that loss on its own page.
+- **Duplicates earned autonomy.** All 7 duplicates it called were right, against 57% for the text-match baseline. It found 7 of the 15 real ones: 6 of the 9 dated before July 2026, which are easier, but only 1 of the 6 later ones.
+- **Priority was kept back.** It didn't beat "always Medium" (48% exactly right against 52%), so Tally still asks before setting a priority, and says so on its own page.
 
 - **Install link (Jira):** [Install Tally](https://developer.atlassian.com/console/install/2d507bac-1604-4a41-b0bb-27d8ec5c1a71?signature=AYABeGgbkJH7GGEL4m7pyFmzPlIAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBar9IN%2BIoTpHEDQZ66KcZZAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDL2WMWWr7RyDeJ%2BkkAIBEIA73WduRQ7qczqypsXlU%2FXe1w%2BsWXx%2BcrVPKtaeshDB%2FIiM%2BcfQmpG7hjC%2FQZVmLKHL2xWapQTzeu%2F%2FiyUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFXJ1cWDi2LV02Koq5EkvsMAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMIy58d9lSUNrnC%2BVDAgEQgDun1ZbhegfKxLI2SQMUXIG5oU5swZd%2B9DwBHnuuS1jBRUS%2BY%2Ff17U%2BMPYOigTcSdDpFJB%2BD14KuviVLYgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARRtOO4ElymIjkQs%2FoumbwYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwKLqcEFTZvRGIAsIcCARCAO0UNBZ4x8PHMO44NJXHxtV1E045diSbgXYNU%2FyiHTAw8yOCP2TJFuHdbg8HBw7hJtR1hTya0pW%2FCG5yaAgAAAAAMAAAQAAAAAAAAAAAAAAAAAIB0K5%2Bl71b2WO3cN7ysLQX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJm6QA9WDkLc%2FPUsFYY%2BSjPRqYU%2B1mIN6ty3XnsGQR4HrbpN7tqVz94aDxmDNEgrHnETYAgRvDk0IMrYQ1EFrhwX%2Bs%3D&product=jira)
 - **Demo video (under 3 minutes):** TODO
@@ -56,6 +56,11 @@ You need a Jira Cloud site with Rovo enabled (a developer, demo or paid site), a
 - Tally only links duplicates to issues already in the same Jira space.
 - Scoring on live issues comes from what the team later does (keeps, accepts or reverts the change), which takes days to show.
 - It needs Rovo. The project page works without Rovo, but nothing gets triaged.
+
+## Next
+
+- **Score other agents too,** such as Atlassian's own triage agent or another app's edits, on the same record. Already in place: the sealed chain, the scoring against baselines, and an issue-updated trigger that receives edits made by people and other apps. Still to build: working out which agent made an edit, and sealing it as that agent's call.
+- **Let teams set their own bar** for each field.
 
 ## Develop
 
