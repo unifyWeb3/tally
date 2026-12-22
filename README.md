@@ -13,7 +13,7 @@ everything yourself, or you guess.
 itself on issues your team already closed, with the answers hidden, and acts without asking only where it passes. When your team rejects or
 undoes too much of its work, it loses that permission automatically.
 
-**[Install Tally][install]** · **[Demo video and website](https://tally-for-jira.vercel.app)** · **[See a recorded run](#verify-it-yourself)** · **[Results](#results)**
+**[Install Tally][install]** · **[Watch the demo (2:22)](https://youtu.be/Ea1zquZEACE)** · **[Website](https://tally-for-jira.vercel.app)** · **[See a recorded run](#verify-it-yourself)** · **[Results](#results)**
 
 </div>
 
