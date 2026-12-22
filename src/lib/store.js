@@ -39,13 +39,19 @@ export async function readChain(project) {
   const out = [];
   let cursor;
   do {
-    let q = kvs.query().where('key', WhereConditions.beginsWith(`chain:${project}:`)).limit(20);
+    let q = kvs.query().where('key', WhereConditions.beginsWith(`chain:${project}:`)).limit(100);
     if (cursor) q = q.cursor(cursor);
     const page = await q.getMany();
     for (const r of page.results) out.push(r.value);
     cursor = page.nextCursor;
   } while (cursor);
-  return out.sort((a, b) => a.seq - b.seq);
+  out.sort((a, b) => a.seq - b.seq);
+  // Queries can lag behind writes; reads by key do not. Pick up any record sealed a moment ago.
+  for (;;) {
+    const next = await kvs.get(recKey(project, out.length ? out.at(-1).seq + 1 : 1));
+    if (!next) return out;
+    out.push(next);
+  }
 }
 
 // ----- sample map and settings (mutable app state, not part of the record) -----
@@ -57,6 +63,9 @@ export const getEvidenceSnapshot = (project, issueKey) => kvs.get(`ev:${project}
 export const setEvidenceSnapshot = (project, issueKey, value) => kvs.set(`ev:${project}:${issueKey}`, value);
 export const getIssueState = async (issueKey) => (await kvs.get(`issue:${issueKey}`)) || null;
 export const setIssueState = (issueKey, value) => kvs.set(`issue:${issueKey}`, value);
+/** Set once an issue has been used in a blind test, so it is never tested twice. */
+export const getTested = (project, issueKey) => kvs.get(`tested:${project}:${issueKey}`);
+export const setTested = (project, issueKey, value) => kvs.set(`tested:${project}:${issueKey}`, value);
 export const listProjects = async () => (await kvs.get('projects')) || [];
 export async function rememberProject(project) {
   const all = await listProjects();

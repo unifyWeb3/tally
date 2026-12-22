@@ -75,8 +75,9 @@ export function isEarlier(h, issue) {
   return new Date(a) < new Date(b);
 }
 
-/** Duplicate target: exists, same project, older, does not point back. */
-export function checkDuplicate({ issue, target }) {
+/** Duplicate target: one of the issues Tally showed as evidence, exists, same project, older, does not point back. */
+export function checkDuplicate({ issue, target, evidenceKeys }) {
+  if (evidenceKeys && target && !evidenceKeys.includes(target.key)) return { ok: false, reason: 'duplicate target was not in the evidence Tally gave the agent' };
   if (!target) return { ok: false, reason: 'duplicate target not found' };
   if (target.projectKey !== issue.projectKey) return { ok: false, reason: 'duplicate target is in another project' };
   if (!isEarlier(target, issue)) return { ok: false, reason: 'duplicate target is not older than this issue' };

@@ -343,3 +343,113 @@ test('isEarlier: different dates, same-day tie by Jira creation order, full time
   assert.equal(isEarlier({ key: 'T', created: '2026-08-01' }, t), false);
   assert.equal(isEarlier({ key: 'L', created: '2026-12-20T10:00:00.000+0000' }, { key: 'M', created: '2026-12-20T11:00:00.000+0000' }), true);
 });
+
+// ---------- your issues vs practice, permission won and lost, blind tests ----------
+import { redact, originalText, makeAliases, teamDecision } from '../src/lib/replay.js';
+import { outcomeFromChange } from '../src/lib/outcome.js';
+
+const base = { mode: { priority: 'Medium', duplicateOf: null }, text: { priority: 'Medium', duplicateOf: null } };
+const chainAll = (recs) => recs.reduce((acc, r) => [...acc, seal(acc.at(-1) || null, r)], []);
+/** n past issues; every third one is a real duplicate and the agent names it. */
+function blind(n, mode = 'replay') {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const dup = i % 3 === 0 ? `OWN-${i + 1}` : null;
+    out.push({ kind: 'call', callId: `p${i}`, agentVersion: AGENT_VERSION, mode, issueKey: `OWN-${i + 100}`, priority: 'Medium', duplicateOf: dup, confidence: 0.8, baselines: base });
+    out.push({ kind: 'reveal', callId: `p${i}`, truth: { priority: 'Medium', duplicateOf: dup } });
+  }
+  return out;
+}
+const liveCall = (i, ...events) => [
+  { kind: 'call', callId: `l${i}`, agentVersion: AGENT_VERSION, mode: 'live', issueKey: `OWN-${i + 500}`, priority: 'Medium', duplicateOf: 'OWN-1', confidence: 0.8, baselines: base },
+  ...events.map((result) => ({ kind: 'outcome', callId: `l${i}`, field: 'duplicates', result })),
+];
+
+test('tracks: a perfect Kafka practice record never unlocks the team\'s own issues', () => {
+  const rec = buildRecord(chainAll(blind(30, 'sample')));
+  assert.equal(rec.autonomy.duplicates.mode, 'auto');
+  assert.equal(rec.own.autonomy.duplicates.mode, 'suggest');
+  assert.equal(rec.own.scored, 0);
+});
+
+test('tracks: a blind test on past issues earns permission on the team\'s issues, and only there', () => {
+  assert.equal(buildRecord(chainAll(blind(29))).own.autonomy.duplicates.mode, 'suggest');
+  const rec = buildRecord(chainAll(blind(30)));
+  assert.equal(rec.own.autonomy.duplicates.mode, 'auto');
+  assert.equal(rec.autonomy.duplicates.mode, 'suggest');
+  assert.deepEqual(rec.own.history.map((h) => [h.field, h.to, h.at]), [['duplicates', 'auto', 30]]);
+});
+
+test('three undone live calls take permission away, and the wrong-flag count shows it', () => {
+  const two = buildRecord(chainAll([...blind(30), ...liveCall(1, 'reverted'), ...liveCall(2, 'reverted')]));
+  const three = buildRecord(chainAll([...blind(30), ...liveCall(1, 'reverted'), ...liveCall(2, 'reverted'), ...liveCall(3, 'reverted')]));
+  assert.equal(three.own.autonomy.duplicates.mode, 'suggest');
+  const d = three.own.scores.agent.duplicates;
+  assert.deepEqual([d.called, d.right], [13, 10]);
+  assert.equal(three.own.history.at(-1).to, 'suggest');
+  assert.ok(two.own.scores.agent.duplicates.called === 12);
+});
+
+test('live outcomes: only the last verdict counts, and accepts never raise "found"', () => {
+  const rec = buildRecord(chainAll([...blind(3), ...liveCall(1, 'accepted', 'accepted', 'reverted'), ...liveCall(2, 'accepted')]));
+  assert.equal(rec.live.reverted, 1);
+  assert.equal(rec.live.accepted, 1);
+  const d = rec.own.scores.agent.duplicates;
+  assert.deepEqual([d.called, d.right, d.found, d.truth], [3, 2, 1, 1]);
+});
+
+test('live accepts alone cannot earn permission: nothing shows what was missed', () => {
+  const recs = [];
+  for (let i = 0; i < 60; i++) recs.push(...liveCall(i, 'accepted'));
+  assert.equal(buildRecord(chainAll(recs)).own.autonomy.duplicates.mode, 'suggest');
+});
+
+test('a broken chain freezes both records', () => {
+  const c = chainAll(blind(30));
+  c[4] = { ...c[4], priority: 'High' };
+  const rec = buildRecord(c);
+  assert.equal(rec.own.autonomy.duplicates.mode, 'suggest');
+  assert.match(rec.own.autonomy.duplicates.reasons[0], /record broken/);
+});
+
+test('blind test: redact removes keys, links and duplicate remarks, and leaves the bug text', () => {
+  const t = redact('Broker writes duplicate records on retry.\nClosing as duplicate of ABC-12. See https://x.y/browse/ABC-12\nSame as ABC-9.\nclosed in favor of the other one');
+  assert.match(t, /Broker writes duplicate records on retry/);
+  assert.ok(!/ABC-\d|https|favor/.test(t), t);
+});
+
+test('blind test: original text comes from the first edit', () => {
+  const ch = [{ field: 'description', fromString: 'first', toString: 'second' }, { field: 'description', fromString: 'second', toString: 'third' }];
+  assert.deepEqual(originalText({ summary: 's', description: 'third' }, ch), { summary: 's', description: 'first' });
+});
+
+test('blind test: aliases are unique, look like keys and hide the real one', () => {
+  let x = 0;
+  const a = makeAliases('PAST', ['OWN-1', 'OWN-2'], () => [0.5, 0.5, 0.6][x++]);
+  assert.equal(new Set(Object.values(a)).size, 2);
+  for (const v of Object.values(a)) assert.match(v, /^PAST-\d{5}$/);
+});
+
+test('blind test: the team\'s decision is the older linked duplicate; unlinked Duplicate resolutions are not scored', () => {
+  const issue = { key: 'OWN-50', priority: 'High', resolution: 'Duplicate', links: [{ type: 'Duplicate', key: 'OWN-9' }, { type: 'Duplicate', key: 'OWN-70' }, { type: 'Relates', key: 'OWN-3' }, { type: 'Duplicate', key: 'ZZZ-1' }] };
+  assert.deepEqual(teamDecision(issue), { truth: { priority: 'High', duplicateOf: 'OWN-9' }, duplicateUnknown: false });
+  assert.equal(teamDecision({ ...issue, links: [] }).duplicateUnknown, true);
+});
+
+test('guards: a duplicate the evidence never showed is refused', () => {
+  const issue = { key: 'A-2', projectKey: 'A', created: '2026-02-01', jiraCreated: '2026-02-01' };
+  const target = { key: 'A-1', projectKey: 'A', created: '2026-01-01', jiraCreated: '2026-01-01' };
+  assert.equal(checkDuplicate({ issue, target, evidenceKeys: ['A-1'] }).ok, true);
+  assert.match(checkDuplicate({ issue, target, evidenceKeys: ['A-7'] }).reason, /not in the evidence/);
+});
+
+test('outcomes: ordinary Jira edits count, unrelated ones do not', () => {
+  const sug = { status: 'suggested', value: 'High' };
+  assert.equal(outcomeFromChange('priority', sug, [{ field: 'priority', toString: 'High' }]).result, 'accepted');
+  assert.deepEqual(outcomeFromChange('priority', sug, [{ field: 'priority', toString: 'Low' }]), { result: 'rejected', status: 'rejected', finalPriority: 'Low' });
+  const linked = { status: 'applied', value: 'A-1', appliedAt: new Date().toISOString() };
+  assert.equal(outcomeFromChange('duplicates', linked, [{ field: 'status', fromString: 'To Do', toString: 'Done' }]), null);
+  assert.equal(outcomeFromChange('duplicates', linked, [{ field: 'Link', from: 'A-1', fromString: 'This issue duplicates A-1', to: null, toString: null }]).result, 'reverted');
+  assert.equal(outcomeFromChange('duplicates', linked, [{ field: 'Link', from: 'A-2', fromString: 'This issue blocks A-2', to: null, toString: null }]), null);
+  assert.equal(outcomeFromChange('duplicates', linked, [{ field: 'resolution', toString: 'Duplicate' }]).result, 'accepted');
+});

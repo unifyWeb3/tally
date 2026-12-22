@@ -140,17 +140,16 @@ export async function link(typeName, fromKey, toKey) {
   return after.links.find((l) => l.type === typeName && l.key === toKey)?.id || null;
 }
 
-/** Move an issue to a done status, trying resolution Duplicate first. Returns the from-status for undo. */
+/**
+ * Close an issue as a duplicate, only if the workflow offers a done transition that can set the resolution
+ * to Duplicate. Returns the new status, or null when it can't: then the issue stays open and only linked.
+ */
 export async function resolveAsDuplicate(key) {
-  const { transitions = [] } = await call('GET', route`/rest/api/3/issue/${key}/transitions`);
-  const done = transitions.find((t) => t.to?.statusCategory?.key === 'done');
-  if (!done) throw new Error('no transition to a done status');
-  try {
-    await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: done.id }, fields: { resolution: { name: 'Duplicate' } } });
-  } catch {
-    await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: done.id } });
-  }
-  return done.to?.name;
+  const { transitions = [] } = await call('GET', route`/rest/api/3/issue/${key}/transitions?expand=transitions.fields`);
+  const done = transitions.find((t) => t.to?.statusCategory?.key === 'done' && (t.fields?.resolution?.allowedValues || []).some((v) => v.name === 'Duplicate'));
+  if (!done) return null;
+  await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: done.id }, fields: { resolution: { name: 'Duplicate' } } });
+  return done.to?.name || 'done';
 }
 
 /** Move an issue back to a to-do status (undo of a resolve). */
@@ -159,6 +158,12 @@ export async function reopen(key, statusName) {
   const back = transitions.find((t) => t.to?.name === statusName) || transitions.find((t) => t.to?.statusCategory?.key === 'new') || transitions.find((t) => t.to?.statusCategory?.key === 'indeterminate');
   if (!back) throw new Error('no transition back to an open status');
   await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: back.id } });
+}
+
+/** Every field change on an issue, oldest first: { field, from, to, fromString, byType, at }. No account IDs. */
+export async function changes(key) {
+  const log = await getChangelog(key);
+  return (log.values || []).flatMap((h) => (h.items || []).map((i) => ({ field: i.field, fromString: i.fromString, toString: i.toString, byType: h.author?.accountType, at: h.created })));
 }
 
 /** The issue's priority changes, oldest first, with who made them ('atlassian' person or 'app'). */

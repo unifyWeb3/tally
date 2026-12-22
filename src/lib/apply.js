@@ -1,5 +1,5 @@
 // Apply and undo a sealed call's changes in Jira. Every change stores its previous values
-// (in the action record and in issue state) so Undo always restores exactly what was there.
+// (in the action record and in issue state) so Undo puts them back: priority, link, and status where the workflow allows it.
 import * as jira from './jira.js';
 import { duplicateAction } from './guards.js';
 import { append, getIssueState, setIssueState } from './store.js';
@@ -24,16 +24,16 @@ export async function applyField(project, issueKey, field, by) {
     const linkType = action === 'relate' ? 'Relates' : 'Duplicate';
     const linkId = await jira.link(linkType, issueKey, s.value);
     previous = { status: issue.status, linkId, linkType };
-    if (action === 'resolve') {
-      const jiraStatus = (await jira.getIssue(issueKey)).status;
-      await jira.resolveAsDuplicate(issueKey);
-      previous.status = jiraStatus;
-      previous.resolved = true;
+    did = action === 'relate' ? 'linked-related' : 'linked-duplicate';
+    // Acting alone, Tally only links. Closing takes a person, and a workflow that can say "Duplicate".
+    if (action === 'resolve' && by === 'person') {
+      try {
+        if (await jira.resolveAsDuplicate(issueKey)) { previous.resolved = true; did = 'resolved-duplicate'; }
+      } catch (e) { console.warn(`could not close ${issueKey} as Duplicate, left it linked: ${e.message}`); }
     }
-    did = action === 'relate' ? 'linked-related' : 'resolved-duplicate';
   }
   const rec = await append(project, { kind: 'action', callId: st.callId, issueKey, field, did, value: s.value, previous, by });
-  st.fields[field] = { ...s, status: 'applied', previous, appliedAt: rec.sealedAt, appliedBy: by };
+  st.fields[field] = { ...s, status: 'applied', did, previous, appliedAt: rec.sealedAt, appliedBy: by };
   await setIssueState(issueKey, st);
   return rec;
 }
@@ -50,11 +50,11 @@ export async function undoField(project, issueKey, field, by) {
     if (s.previous.linkId) await jira.deleteLink(s.previous.linkId);
   }
   const rec = await append(project, { kind: 'undo', callId: st.callId, issueKey, field, restored: s.previous, by });
-  // Undoing an auto-applied change counts as the team reverting it (a live miss).
-  if (st.mode === 'live' && s.appliedBy === 'auto') {
+  // Undoing a change on a live issue counts as a miss, once: the trigger may have sealed it already.
+  if (st.mode === 'live' && s.outcome !== 'reverted') {
     await append(project, { kind: 'outcome', callId: st.callId, issueKey, field, result: 'reverted', finalPriority: s.previous.priority || null });
   }
-  st.fields[field] = { ...s, status: 'undone', undoneAt: rec.sealedAt };
+  st.fields[field] = { ...s, status: 'undone', outcome: st.mode === 'live' ? 'reverted' : s.outcome, undoneAt: rec.sealedAt };
   await setIssueState(issueKey, st);
   return rec;
 }

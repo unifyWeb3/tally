@@ -1,29 +1,73 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Strong, Lozenge, Button, ProgressBar, SectionMessage,
-  DynamicTable, Spinner, Toggle, Label, Link, EmptyState, xcss,
+  DynamicTable, Spinner, Toggle, Label, Link, Code, Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const pct = (x) => (x === null || x === undefined ? '–' : `${Math.round(x * 100)}%`);
 const frac = (a, b) => (b ? `${a} of ${b}` : '–');
-const card = xcss({ padding: 'space.200', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' });
+const cardAlone = xcss({ padding: 'space.200', backgroundColor: 'color.background.success', borderColor: 'color.border.success', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius', minWidth: '320px' });
+const card = xcss({ minWidth: '320px', padding: 'space.200', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' });
 
-function AutonomyLine({ field, label, d, children }) {
-  const earned = d.mode === 'auto';
+const FIELD_LABEL = { duplicates: 'Duplicates', priority: 'Priority' };
+
+/** What the record shows for one field, in one sentence. Wrong calls first: that is what permission rests on. */
+function evidenceLine(field, s) {
+  const a = s.agent, m = s.mode, t = s.text;
+  if (field === 'duplicates') {
+    const d = a.duplicates;
+    if (!d.called) return `No duplicate flagged yet. ${d.truth} real ones so far.`;
+    return `${d.called - d.right} of ${d.called} flags wrong. Found ${d.found} of ${d.truth} real duplicates (text match found ${t.duplicates.found}).`;
+  }
+  const p = a.priority;
+  return `${pct(p.exact)} exactly right. Always picking the most common priority gets ${pct(m.priority.exact)}. Urgent issues caught: ${frac(p.urgentHit, p.urgentTruth)}.`;
+}
+
+function PermissionCard({ field, d, scores, minScored, scope }) {
+  const alone = d.mode === 'auto';
+  const n = scores.agent.nBy[field];
   return (
-    <Box xcss={card}>
+    <Box xcss={alone ? cardAlone : card}>
       <Stack space="space.100">
-        <Inline space="space.150" alignBlock="center" spread="space-between">
-          <Heading size="small">{label}</Heading>
-          <Lozenge appearance={earned ? 'success' : d.forced ? 'removed' : 'moved'} isBold>
-            {earned ? 'Earned: acts on its own' : d.forced && d.reasons[0]?.includes('admin') ? 'Asks first (set by admin)' : 'Kept back: asks first'}
-          </Lozenge>
+        <Inline spread="space-between" alignBlock="center">
+          <Heading size="small">{FIELD_LABEL[field]}</Heading>
+          <Lozenge appearance={alone ? 'success' : 'moved'} isBold>{alone ? 'May act alone' : 'Must ask'}</Lozenge>
         </Inline>
-        {children}
-        {!earned && d.reasons.length > 0 && <Text size="small">Why: {d.reasons.join('; ')}.</Text>}
+        <Text>{n ? evidenceLine(field, scores) : `Not tested ${scope}.`}</Text>
+        {n > 0 && n < minScored && (
+          <Stack space="space.050">
+            <ProgressBar value={n / minScored} ariaLabel={`${n} of ${minScored} scored calls`} />
+            <Text size="small">{`${n} of the ${minScored} scored calls it needs`}</Text>
+          </Stack>
+        )}
+        {n >= minScored && !alone && <Text size="small">{`Why: ${d.reasons.join('; ')}.`}</Text>}
+        {n >= minScored && alone && <Text size="small">{field === 'duplicates' ? 'It links duplicates by itself. Closing one still takes a person.' : 'It sets priority by itself, but never lowers one a person set.'}</Text>}
       </Stack>
     </Box>
+  );
+}
+
+function Permissions({ track, minScored, scope }) {
+  return (
+    <Inline space="space.200" shouldWrap grow="fill">
+      {['duplicates', 'priority'].map((f) => <PermissionCard key={f} field={f} d={track.autonomy[f]} scores={track.scores} minScored={minScored} scope={scope} />)}
+    </Inline>
+  );
+}
+
+function History({ items }) {
+  if (!items.length) return null;
+  return (
+    <Stack space="space.100">
+      <Heading size="xsmall">Permission won and lost</Heading>
+      {[...items].reverse().map((h) => (
+        <Inline key={`${h.field}-${h.seq}`} space="space.100" alignBlock="center">
+          <Lozenge appearance={h.to === 'auto' ? 'success' : 'removed'}>{h.to === 'auto' ? 'Earned' : 'Lost'}</Lozenge>
+          <Text><Strong>{FIELD_LABEL[h.field]}</Strong>{` after ${h.at} results (record #${h.seq}): ${h.why}.`}</Text>
+        </Inline>
+      ))}
+    </Stack>
   );
 }
 
@@ -50,7 +94,7 @@ function VersionTable({ versions }) {
   );
 }
 
-function Scoreboard({ s }) {
+function Scoreboard({ s, caption }) {
   const head = { cells: [
     { key: 'who', content: 'Who decides' },
     { key: 'ur', content: 'Urgent caught' },
@@ -71,11 +115,11 @@ function Scoreboard({ s }) {
   ] });
   return (
     <DynamicTable
-      caption={`Record vs baselines on ${s.agent.n} scored calls (the Apache Kafka maintainers' real decisions)`}
+      caption={caption}
       head={head}
       rows={[
         row('agent', 'Tally triage (Rovo agent)', s.agent),
-        row('mode', 'Always "Medium", never duplicate', s.mode),
+        row('mode', 'Always the most common priority, never a duplicate', s.mode),
         row('text', 'Text match, no AI', s.text),
       ]}
     />
@@ -84,7 +128,7 @@ function Scoreboard({ s }) {
 
 function RecentCalls({ recent }) {
   if (!recent.length) return null;
-  const head = { cells: ['Issue', 'Agent', 'Priority', 'Duplicate of', 'Confidence', 'What Tally did', 'Maintainers decided', 'Sealed hash'].map((c) => ({ key: c, content: c })) };
+  const head = { cells: ['Issue', 'Agent', 'Priority', 'Duplicate of', 'Confidence', 'What Tally did', 'Really decided', 'Sealed hash'].map((c) => ({ key: c, content: c })) };
   const rows = recent.map((r) => ({ key: r.callId, cells: [
     { key: 'i', content: <Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link> },
     { key: 'v', content: `v${r.version || 1}` },
@@ -143,115 +187,123 @@ const App = () => {
   if (!state) return <SectionMessage appearance="error" title="Tally couldn't read this project"><Text>{error}</Text><Button onClick={refresh}>Try again</Button></SectionMessage>;
 
   const { record: r, sample, sampleInfo, isAdmin, settings } = state;
-  const s = r.scores;
-  const a = s.agent;
-  const scored = r.counts.sampleScored;
-  const scoredAll = r.counts.sampleScoredAll || scored;
-  const v = r.currentVersion;
+  const { own } = r;
+  const min = r.config.minScored;
+  const practiced = r.counts.sampleScored;
+  const practicedAll = r.counts.sampleScoredAll;
   const sampleReady = sample?.done;
-  const left = sampleReady ? Math.max(0, sample.testTotal - scoredAll) : null;
+  const left = sampleReady ? Math.max(0, sample.testTotal - practicedAll) : 0;
+  const practice = { scores: r.scores, autonomy: r.autonomy };
 
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="large">Tally: AI triage that has to earn its permissions</Heading>
-        <Text>Every triage call from the Rovo agent is sealed before the real answer is known, scored against what the team actually did, and a field only acts on its own once its record clears the bar.</Text>
+        <Heading size="large">Tally: AI triage that earns its permissions</Heading>
+        <Text>Tally is tested on issues your team already decided, without seeing the answers. A good record lets it act alone. Mistakes take that away. The rules are code, so the AI can't change them.</Text>
       </Stack>
 
       {error && <SectionMessage appearance="warning" title="Something went wrong"><Text>{error}</Text></SectionMessage>}
 
       {!r.chain.ok && (
-        <SectionMessage appearance="error" title={`Record broken at seq ${r.chain.brokenAt}`}>
-          <Text>{r.chain.reason}. Nothing acts on its own until the record verifies again.</Text>
+        <SectionMessage appearance="error" title={`Record broken at #${r.chain.brokenAt}`}>
+          <Text>{r.chain.reason}. Nothing acts alone until the record checks out again.</Text>
         </SectionMessage>
       )}
 
-      {/* 10-second answer */}
-      {scored > 0 ? (
-        <Stack space="space.150">
-          <Heading size="medium">{`Agent v${v} triaged ${scored} real Apache Kafka issues${scoredAll > scored ? ` (${scoredAll} of ${sample?.testTotal || scoredAll} across all versions)` : ` of ${sample?.testTotal || scored}`}.`}</Heading>
-          {scoredAll > scored && <Text size="small">{`Scores and autonomy below are for agent v${v} only. Earlier versions stay sealed and are shown under "Record by agent version".`}</Text>}
-          <AutonomyLine field="priority" label="Priority" d={r.autonomy.priority}>
-            <Text><Strong>{`Caught ${frac(a.priority.urgentHit, a.priority.urgentTruth)} urgent issues (${pct(a.priority.urgentRecall)}), ${pct(a.priority.urgentPrecision)} of its urgent calls right.`}</Strong>{' '}Always-Medium catches none; text match caught {frac(s.text.priority.urgentHit, s.text.priority.urgentTruth)}.</Text>
-            <Text size="small">{`Exact ${pct(a.priority.exact)} vs always-Medium ${pct(s.mode.priority.exact)}. Within one level ${pct(a.priority.within)}, but always-Medium is already within one level ${pct(s.mode.priority.within)} of the time, so that number proves little.`}</Text>
-          </AutonomyLine>
-          <AutonomyLine field="duplicates" label="Duplicates" d={r.autonomy.duplicates}>
-            <Text><Strong>{`Found ${frac(a.duplicates.found, a.duplicates.truth)} real duplicates, ${pct(a.duplicates.precision)} of its duplicate calls right.`}</Strong>{' '}Text match found {frac(s.text.duplicates.found, s.text.duplicates.truth)} at {pct(s.text.duplicates.precision)}.</Text>
-          </AutonomyLine>
-          <Text size="small">{r.chain.ok ? `Every call was sealed before the answer was revealed. Record intact: ${r.chain.length} records.` : 'Record broken: see above.'}</Text>
-          {r.losses.length > 0 && <SectionMessage appearance="information" title="Where Tally does not beat a baseline"><Text>{r.losses.join(' · ')}</Text></SectionMessage>}
-        </Stack>
-      ) : scoredAll > 0 ? (
-        <SectionMessage appearance="information" title={`Agent v${v} has no scored calls yet`}>
-          <Text>{`${scoredAll} calls from earlier versions are sealed and shown under "Record by agent version". Ask Tally triage in Rovo chat: "Triage the next 10 issues in this project" to start v${v}'s record.`}</Text>
-        </SectionMessage>
-      ) : (
-        <EmptyState
-          header={sampleReady ? 'Sample ready. No calls yet.' : 'No calls yet'}
-          description={sampleReady
-            ? `${sample.testTotal} real Apache Kafka issues are waiting. Open Rovo chat, pick "Tally triage" and ask: "Triage the next 10 issues in this project". Both fields ask first until the record earns more.`
-            : `Load ${sampleInfo.history + sampleInfo.test} real Apache ${sampleInfo.project} issues (${sampleInfo.test} to triage, ${sampleInfo.history} earlier issues as history) to see how the agent does against the maintainers' real decisions. Both fields ask first until the record earns more.`}
-        />
-      )}
+      <Stack space="space.150">
+        <Heading size="medium">On your issues</Heading>
+        <Permissions track={own} minScored={min} scope="on your issues yet" />
+        {own.scored > 0
+          ? <Text size="small">{`From ${own.replayed} closed issues tested blind and what your team did with ${r.live.calls} live calls (${r.live.accepted + r.live.kept} accepted or kept, ${r.live.rejected + r.live.reverted} rejected or undone, ${r.live.pending} waiting).`}</Text>
+          : null}
+        {own.replayed < min && (
+          <SectionMessage appearance="information" title={own.replayed ? 'Keep testing' : 'Start here: test Tally on issues you already closed'}>
+            <Text>Open Rovo chat, choose Tally triage and send: <Strong>Test yourself on this space's past issues</Strong>. It takes 10 at a time and changes nothing in Jira.</Text>
+          </SectionMessage>
+        )}
+        <History items={own.history} />
+      </Stack>
 
-      {/* Sample loading */}
-      {(!sampleReady || loading) && (
-        <Box xcss={card}>
-          <Stack space="space.100">
-            <Heading size="small">Real sample: Apache {sampleInfo.project}</Heading>
-            <Text>{`Fetched ${sampleInfo.fetchedAt.slice(0, 10)} from Apache's public Jira. Answers are never written into Jira; each is revealed only after the agent's call is sealed.`}</Text>
-            {loading || (sample && !sample.done) ? (
-              <Stack space="space.050">
-                <ProgressBar value={(loading || sample).next / (loading || sample).total} ariaLabel="Sample loading progress" />
-                <Text size="small">{`Created ${(loading || sample).next} of ${(loading || sample).total} issues…`}</Text>
-              </Stack>
-            ) : null}
-            {isAdmin
-              ? <Button appearance="primary" isDisabled={!!loading} onClick={loadSample}>{sample && !sample.done ? 'Continue loading' : loading ? 'Loading…' : 'Load real sample'}</Button>
-              : <Text>Ask a project admin to load the sample.</Text>}
-            {sample?.warnings?.length > 0 && <Text size="small">{sample.warnings.join(' ')}</Text>}
-          </Stack>
-        </Box>
-      )}
-      {sampleReady && !loading && left > 0 && scoredAll > 0 && (
-        <Text>{`${left} sample issues left. Ask Tally triage in Rovo chat: "Triage the next 10 issues in this project".`}</Text>
-      )}
+      <Tabs id="tally-tabs">
+        <TabList>
+          <Tab>Practice on Apache Kafka</Tab>
+          <Tab>Scores</Tab>
+          <Tab>Latest calls</Tab>
+          <Tab>Rules</Tab>
+        </TabList>
 
-      {scored > 0 && <Scoreboard s={s} />}
+        <TabPanel>
+          <Box paddingBlock="space.200">
+            <Stack space="space.200">
+              <Text>{`No closed issues yet? Practise on ${sampleInfo.history + sampleInfo.test} real issues from Apache ${sampleInfo.project}'s public Jira, loaded here as seeded sample data. Practice results only let Tally act on the practice issues, never on yours.`}</Text>
+              {practiced > 0 && <Permissions track={practice} minScored={min} scope="in practice yet" />}
+              {practiced > 0 && <Text size="small">{`Agent v${r.currentVersion}: ${practiced} of ${sample?.testTotal || practiced} practice issues, scored against what Kafka's maintainers decided.`}</Text>}
+              <History items={r.history} />
+              {(!sampleReady || loading) && (
+                <Stack space="space.100">
+                  {(loading || (sample && !sample.done)) && (
+                    <Stack space="space.050">
+                      <ProgressBar value={(loading || sample).next / (loading || sample).total} ariaLabel="Sample loading progress" />
+                      <Text size="small">{`Created ${(loading || sample).next} of ${(loading || sample).total} issues…`}</Text>
+                    </Stack>
+                  )}
+                  <Text size="small">{`This creates ${sampleInfo.history + sampleInfo.test} issues in this space, so use an empty one. Fetched ${sampleInfo.fetchedAt.slice(0, 10)}. The answers are never written into Jira.`}</Text>
+                  {isAdmin
+                    ? <Inline><Button appearance="primary" isDisabled={!!loading} onClick={loadSample}>{sample && !sample.done ? 'Continue loading' : loading ? 'Loading…' : 'Load real sample'}</Button></Inline>
+                    : <Text>Ask a space admin to load the sample.</Text>}
+                  {sample?.warnings?.length > 0 && <Text size="small">{sample.warnings.join(' ')}</Text>}
+                </Stack>
+              )}
+              {sampleReady && !loading && left > 0 && (
+                <SectionMessage appearance="information" title={`${left} practice issues left`}>
+                  <Text>In Rovo chat, choose Tally triage and send: <Strong>Triage the next 10 issues in this project</Strong>.</Text>
+                </SectionMessage>
+              )}
+            </Stack>
+          </Box>
+        </TabPanel>
 
-      {scored > 0 && (
-        <Stack space="space.050">
-          <Heading size="xsmall">Calibration: how often calls were fully right, by confidence</Heading>
-          <Inline space="space.300">
-            {s.calibration.filter((b) => b.n).map((b) => <Text key={b.from}>{`${b.from.toFixed(1)}–${b.to.toFixed(1)}: ${b.right}/${b.n}`}</Text>)}
-          </Inline>
-        </Stack>
-      )}
+        <TabPanel>
+          <Box paddingBlock="space.200">
+            <Stack space="space.300">
+              {own.scored > 0 && <Scoreboard s={own.scores} caption={`Your issues: ${own.scored} results, against what your team decided`} />}
+              {practiced > 0 && <Scoreboard s={r.scores} caption={`Practice: ${practiced} calls, against what the Apache Kafka maintainers decided`} />}
+              {practiced > 0 && r.losses.length > 0 && <SectionMessage appearance="information" title="Where Tally does not beat a baseline in practice"><Text>{r.losses.join(' · ')}</Text></SectionMessage>}
+              {r.versions.some((x) => x.scored > 0) && <VersionTable versions={r.versions} />}
+              {!own.scored && !practiced && <Text>No scored calls yet.</Text>}
+            </Stack>
+          </Box>
+        </TabPanel>
 
-      {r.live.calls > 0 && (
-        <Stack space="space.050">
-          <Heading size="xsmall">Live issues (scored by your team, kept separate from the sample)</Heading>
-          <Text>{`${r.live.calls} calls · accepted ${r.live.accepted} · rejected ${r.live.rejected} · kept 7 days ${r.live.kept} · reverted ${r.live.reverted} · waiting ${r.live.pending}`}</Text>
-        </Stack>
-      )}
+        <TabPanel>
+          <Box paddingBlock="space.200">
+            {r.recent.length ? <RecentCalls recent={r.recent} /> : <Text>No calls yet.</Text>}
+          </Box>
+        </TabPanel>
 
-      {r.versions?.some((x) => x.scored > 0) && <VersionTable versions={r.versions} />}
+        <TabPanel>
+          <Box paddingBlock="space.200">
+            <Stack space="space.150">
+              <Text><Strong>To act alone</Strong>{` a field needs ${min} scored calls and must beat both baselines: always picking the most common priority, and plain text matching.`}</Text>
+              <Text><Strong>Duplicates</Strong>{` also need at least ${r.config.duplicates.minCalled} flags, with ${pct(r.config.duplicates.precision)} of them right.`}</Text>
+              <Text><Strong>Priority</Strong>{` also needs to catch ${pct(r.config.priority.urgentRecall)} of urgent issues, with ${pct(r.config.priority.urgentPrecision)} of its urgent calls right.`}</Text>
+              <Text><Strong>It loses permission</Strong>{` the moment any check fails, including ${r.config.recent.maxMisses} misses in the last ${r.config.recent.window} results. An undo or a rejection is a miss.`}</Text>
+              {isAdmin && (
+                <Inline space="space.300" alignBlock="center" shouldWrap>
+                  <Inline space="space.050" alignBlock="center"><Toggle id="force-duplicates" isChecked={!!settings.force.duplicates} onChange={() => setForce('duplicates', !settings.force.duplicates)} /><Label labelFor="force-duplicates">Duplicates must always ask</Label></Inline>
+                  <Inline space="space.050" alignBlock="center"><Toggle id="force-priority" isChecked={!!settings.force.priority} onChange={() => setForce('priority', !settings.force.priority)} /><Label labelFor="force-priority">Priority must always ask</Label></Inline>
+                </Inline>
+              )}
+            </Stack>
+          </Box>
+        </TabPanel>
+      </Tabs>
 
-      <RecentCalls recent={r.recent} />
-
-      <Box xcss={card}>
-        <Stack space="space.100">
-          <Heading size="small">Autonomy rules</Heading>
-          <Text>{`A field acts on its own only after ${r.config.minScored} scored calls. Priority: catch at least ${pct(r.config.priority.urgentRecall)} of urgent issues (real priority Highest or High) with at least ${pct(r.config.priority.urgentPrecision)} precision, with at least ${r.config.priority.minUrgent} urgent issues scored, and catch more than both baselines. Duplicates: at least ${pct(r.config.duplicates.precision)} precision on at least ${r.config.duplicates.minDuplicates} real duplicates, and find more than both baselines. ${r.config.recent.maxMisses} misses in the last ${r.config.recent.window} send a field back to asking first. Undo always works.`}</Text>
-          {isAdmin && (
-            <Inline space="space.300" alignBlock="center">
-              <Inline space="space.050" alignBlock="center"><Toggle id="force-priority" isChecked={!!settings.force.priority} onChange={() => setForce('priority', !settings.force.priority)} /><Label labelFor="force-priority">Priority always asks first</Label></Inline>
-              <Inline space="space.050" alignBlock="center"><Toggle id="force-duplicates" isChecked={!!settings.force.duplicates} onChange={() => setForce('duplicates', !settings.force.duplicates)} /><Label labelFor="force-duplicates">Duplicates always ask first</Label></Inline>
-            </Inline>
-          )}
-        </Stack>
-      </Box>
-      <Button appearance="subtle" onClick={refresh}>Refresh</Button>
+      <Inline space="space.100" alignBlock="center">
+        <Text size="small">{r.chain.ok ? `Every call was sealed before its answer was read. Record intact: ${r.chain.length} entries${r.recent[0] ? ', latest call ' : '.'}` : 'Record broken.'}</Text>
+        {r.chain.ok && r.recent[0] && <Code>{r.recent[0].hash.slice(0, 12)}</Code>}
+        <Button appearance="subtle" onClick={refresh}>Refresh</Button>
+      </Inline>
     </Stack>
   );
 };

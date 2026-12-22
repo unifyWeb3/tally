@@ -19,9 +19,10 @@ function FieldRow({ label, f, canEdit, onAct, busy }) {
     <Stack space="space.050">
       <Inline space="space.100" alignBlock="center">
         <Text><Strong>{`${label} → `}</Strong>{label === 'Duplicate' ? <Link href={`/browse/${f.value}`}>{shown}</Link> : shown}</Text>
-        <Lozenge appearance={appearance}>{f.appliedBy === 'auto' && f.status === 'applied' ? 'Applied by Tally on its own' : text}</Lozenge>
+        <Lozenge appearance={appearance}>{f.appliedBy === 'auto' && f.status === 'applied' ? (label === 'Duplicate' ? 'Linked by Tally on its own' : 'Set by Tally on its own') : text}</Lozenge>
       </Inline>
       {f.status === 'blocked' && <Text size="small">{`Not applied: ${f.reason}.`}</Text>}
+      {f.status === 'applied' && label === 'Duplicate' && f.did === 'linked-duplicate' && <Text size="small">Linked only. If you agree, close it in Jira as Duplicate.</Text>}
       {f.status === 'applied' && f.previous && <Text size="small">{`Was: ${f.previous.priority || f.previous.status || 'nothing'}.`}</Text>}
       {canEdit && f.status === 'suggested' && (
         <Inline space="space.100">

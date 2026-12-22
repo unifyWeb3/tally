@@ -5,8 +5,9 @@ modules:
       description: Triages Jira issues (priority and duplicates), seals every call before the outcome is known, scores it, and only acts on its own for a field once its record earns it.
       prompt: resource:agent-prompt;agent.txt
       conversationStarters:
+        - Test yourself on this space's past issues
         - Triage the next 10 issues in this project
-        - Show my track record
+        - Show your track record
         - Why did you call this a duplicate?
       actions:
         - get-batch
@@ -16,8 +17,6 @@ modules:
     - key: tally-mcp
       name: Tally triage record
       tools:
-        - get-batch
-        - submit-calls
         - get-record
   action:
     - key: get-batch
@@ -36,6 +35,11 @@ modules:
           type: integer
           required: false
           description: How many issues to triage, 1 to 10. Default 10.
+        source:
+          title: Which issues
+          type: string
+          required: false
+          description: Leave empty for open issues waiting for triage. Use "past" for a blind test on issues the team already closed.
     - key: submit-calls
       name: Submit triage calls
       function: submitCalls

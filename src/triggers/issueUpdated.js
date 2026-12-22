@@ -1,8 +1,7 @@
-// Trigger avi:jira:updated:issue (ignoreSelf): a person changing a field Tally auto-applied
-// within 7 days counts as reverting it, a live miss sealed in the record.
+// Trigger avi:jira:updated:issue (ignoreSelf): what people do in Jira after a live call is its outcome.
+// They never need to open the Tally panel. Each outcome is sealed in the record.
 import { getIssueState, setIssueState, append } from '../lib/store.js';
-
-const WEEK = 7 * 24 * 3600 * 1000;
+import { outcomeFromChange } from '../lib/outcome.js';
 
 export async function issueUpdated(event) {
   if (event?.selfGenerated) return;
@@ -11,19 +10,13 @@ export async function issueUpdated(event) {
   const st = await getIssueState(key);
   if (!st || st.mode !== 'live') return;
   const items = event?.changelog?.items || [];
-  const touched = (name) => items.some((i) => String(i.field || i.fieldId || '').toLowerCase() === name);
-  const checks = [
-    ['priority', touched('priority')],
-    ['duplicates', touched('status') || touched('resolution') || touched('link')],
-  ];
   let changed = false;
-  for (const [field, hit] of checks) {
+  for (const field of ['priority', 'duplicates']) {
     const f = st.fields?.[field];
-    if (!hit || !f || f.status !== 'applied' || f.appliedBy !== 'auto' || f.outcome) continue;
-    if (Date.now() - new Date(f.appliedAt).getTime() > WEEK) continue;
-    const finalPriority = field === 'priority' ? (items.find((i) => i.field === 'priority')?.toString || null) : null;
-    await append(st.project, { kind: 'outcome', callId: st.callId, issueKey: key, field, result: 'reverted', finalPriority, by: 'person' });
-    st.fields[field] = { ...f, outcome: 'reverted' };
+    const o = f && outcomeFromChange(field, f, items);
+    if (!o) continue;
+    await append(st.project, { kind: 'outcome', callId: st.callId, issueKey: key, field, result: o.result, ...(o.finalPriority !== undefined ? { finalPriority: o.finalPriority } : {}), by: 'person' });
+    st.fields[field] = { ...f, status: o.status, outcome: o.result };
     changed = true;
   }
   if (changed) await setIssueState(key, st);

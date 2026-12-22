@@ -30,7 +30,7 @@ resolver.define('getProjectState', async (req) => {
     projectKey, isAdmin: p.admin, settings,
     sample: sample ? { done: sample.done, next: sample.next, total: sample.total, created: Object.keys(sample.created).length, testTotal, warnings: sample.warnings || [] } : null,
     sampleInfo: SAMPLE_INFO,
-    record: { chain: rec.chain, scores: rec.scores, autonomy: rec.autonomy, live: rec.live, recent: rec.recent, counts: rec.counts, config: rec.config, losses: losses(rec.scores) },
+    record: { chain: rec.chain, scores: rec.scores, autonomy: rec.autonomy, own: { scores: rec.own.scores, autonomy: rec.own.autonomy, replayed: rec.own.replayed, scored: rec.own.scored, history: rec.own.history }, history: rec.history, live: rec.live, recent: rec.recent, counts: rec.counts, config: rec.config, versions: rec.versions, currentVersion: rec.currentVersion, losses: losses(rec.scores) },
   };
 });
 
@@ -68,7 +68,7 @@ resolver.define('getIssueCall', async (req) => {
   const mine = records.filter((r) => r.callId === st.callId);
   const reveal = mine.find((r) => r.kind === 'reveal');
   const sealed = mine.find((r) => r.kind === 'call');
-  return { call: st, canEdit: p.edit, sealed: sealed && { seq: sealed.seq, hash: sealed.hash, sealedAt: sealed.sealedAt }, reveal: reveal && { truth: reveal.truth, sourceKey: reveal.sourceKey, duplicateOfSourceKey: reveal.duplicateOfSourceKey } };
+  return { call: st, canEdit: p.edit, sealed: sealed && { seq: sealed.seq, hash: sealed.hash, sealedAt: sealed.sealedAt }, reveal: reveal && { truth: reveal.truth, source: reveal.source, sourceKey: reveal.sourceKey, duplicateOfSourceKey: reveal.duplicateOfSourceKey } };
 });
 
 async function guardEdit(req) {
@@ -84,9 +84,11 @@ resolver.define('accept', async (req) => {
   try {
     const { issueKey, st } = await guardEdit(req);
     const field = req.payload.field;
+    if (st.fields[field]?.status !== 'suggested') return { error: 'Nothing to accept.' };
+    // Apply first: an accept counts only once Jira has really changed.
+    await applyField(st.project, issueKey, field, 'person');
     await append(st.project, { kind: 'accept', callId: st.callId, issueKey, field, by: 'person' });
     if (st.mode === 'live') await append(st.project, { kind: 'outcome', callId: st.callId, issueKey, field, result: 'accepted' });
-    await applyField(st.project, issueKey, field, 'person');
     return { ok: true };
   } catch (e) { return { error: e.message }; }
 });
