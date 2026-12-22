@@ -26,7 +26,8 @@ You need a Jira Cloud site with Rovo, and site admin rights. **Check first that 
 3. No closed issues yet? Press **Load a demo team**: 140 closed issues from Apache Kafka's public Jira, plus 5 open ones we wrote. It takes about three minutes.
 4. In Rovo chat, choose **Tally triage** and send `Test yourself on this space's past issues`. Each run tests 10. A field needs 30, so run it at least three times.
 5. Go back to the Tally tab and press **Refresh**. Each field says **May act alone** or **Must ask**, and why.
-6. Send `Triage the next 10 issues in this project`. Where Tally has permission, it links duplicates itself. Everywhere else it suggests, and you accept or reject on the issue.
+6. Send `Triage the next 10 issues in this project`. Where Tally has permission, it links duplicates itself. Everywhere else it suggests.
+7. To accept, reject or undo, open an issue and select the apps button under its title, then **Tally call**. Jira hides app panels until you do this once. To show it on every issue, a Jira admin can open the panel's **•••** menu and choose **Show for all work items**.
 
 In a space with real closed issues, skip step 3.
 
