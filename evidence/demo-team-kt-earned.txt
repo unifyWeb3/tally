@@ -1,0 +1,106 @@
+Tally: demo-team run in space KT ("kafta team"), one-atlas-y2i5b.atlassian.net, 22 December 2026.
+Development build 4.6.0. Copied from the Tally page after 40 blind tests, before any live triage or undo.
+The 140 closed issues are the same Apache Kafka demo issues as the TEAM run, so this is a second run
+on the same test, not new data. In the latest 15 calls shown below, KT-107 is a wrong flag and KT-104 a missed duplicate.
+
+Tally: AI triage that earns its permissions
+
+Tally is tested on issues your team already decided, without seeing the answers. A good record lets it act alone. Mistakes take that away. The rules are code, so the AI can't change them.
+
+On your issues
+Duplicates
+May act alone
+
+1 of 8 flags wrong. Found 7 of 13 real duplicates (text match found 2).
+
+It links duplicates by itself. Closing one still takes a person.
+
+Priority
+Must ask
+
+63% exactly right. Always picking the most common priority gets 57%. Urgent issues caught: 1 of 3.
+
+Why: at least 5 urgent issues scored (has 3); urgent recall ≥ 80% (has 1 of 3 (33%)); urgent precision ≥ 60% (has 1 of 6 (17%)).
+
+From 40 closed issues tested blind and what your team did with 0 live calls (0 accepted or kept, 0 rejected or undone, 0 waiting).
+
+Triage open issues in Rovo
+See a recorded run
+Permission won and lost
+Earned
+
+Duplicates after 30 results (record #59): cleared every check.
+
+Demo space: the closed issues here are 140 real Apache Kafka issues, so "your team" means Kafka's maintainers. 13 of the newest 40 are duplicates, more than usual, so the test has enough to score. We wrote the 5 open ones labelled tally-staged.
+
+Practice on Apache Kafka
+Scores
+Latest calls
+Rules
+
+Practice is a separate run on sample issues. This space uses the demo team instead, so there is nothing to load here.
+
+Every call was sealed before its answer was read. Record intact: 80 entries, latest call
+
+a82098d34edc
+
+=== Scores ===
+Rules
+Your issues: 40 results, against what your team decided
+Who decides	Urgent caught	Urgent precision	Exact priority	Within one level	Duplicate precision	Duplicates found
+Tally triage (Rovo agent)	1 of 3 (33%)	17%	63%	90%	88%	7 of 13
+Always the most common priority, never a duplicate	0 of 3 (0%)	–	57%	95%	–	0 of 13
+Text match, no AI	0 of 3 (0%)	0%	57%	80%	67%	2 of 13
+Where Tally does not beat a baseline on your issues
+
+priority within one level: always the most common priority 95% vs Tally 90%
+
+Every call was sealed before its answer was read. Record intact: 80 entries, latest call
+
+a82098d34edc
+
+=== Latest calls ===
+Rules
+Latest calls
+Issue	Agent	Priority	Duplicate of	Confidence	What Tally did	Really decided	Sealed hash
+KT-110	v3	Medium	KT-94	0.80	tested only	High, dup of KT-94 ✗	#79 a82098d34e…
+KT-109	v3	Low	–	0.60	tested only	Low ✓	#77 e01f15065a…
+KT-108	v3	Medium	–	0.60	tested only	Low ✗	#75 f13a3306b9…
+KT-107	v3	Low	REF-79942	0.80	tested only	Low ✗	#73 99706fca12…
+KT-106	v3	Low	–	0.70	tested only	Low ✓	#71 7eecac98cb…
+KT-105	v3	Low	–	0.70	tested only	Low ✓	#69 a07c242310…
+KT-104	v3	Medium	–	0.60	tested only	Medium, dup of KT-20 ✗	#67 aa78c424dc…
+KT-103	v3	Medium	KT-33	0.80	tested only	Medium, dup of KT-33 ✓	#65 a9c7a65eb6…
+KT-102	v3	Medium	–	0.50	tested only	Medium ✓	#63 0502f8c927…
+KT-101	v3	Low	–	0.60	tested only	Medium ✗	#61 8b18e731f3…
+1
+2
+
+Every call was sealed before its answer was read. Record intact: 80 entries, latest call
+
+a82098d34edc
+-- page 2 --
+KT-120	v3	Low	–	0.60	tested only	Medium ✗	#59 a093840c3f…
+KT-119	v3	Low	KT-96	0.80	tested only	Medium, dup of KT-96 ✗	#57 f2c00a2623…
+KT-118	v3	Low	–	0.70	tested only	Low ✓	#55 596648ae03…
+KT-117	v3	Low	–	0.60	tested only	Low ✓	#53 447d07d0a5…
+KT-116	v3	Medium	–	0.70	tested only	Medium ✓	#51 a8a2380fc2…
+
+=== Rules ===
+Rules
+
+To act alone a field needs 30 scored calls and must beat both baselines: always picking the most common priority, and plain text matching.
+
+Duplicates also need at least 5 flags, with 85% of them right.
+
+Priority also needs to catch 80% of urgent issues, with 60% of its urgent calls right.
+
+It loses permission the moment any check fails, including 3 misses in the last 10 results. An undo or a rejection is a miss.
+
+Duplicates must always ask
+Priority must always ask
+
+Every call was sealed before its answer was read. Record intact: 80 entries, latest call
+
+a82098d34edc
+Open Rovo Chat
