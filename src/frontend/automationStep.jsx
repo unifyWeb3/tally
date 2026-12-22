@@ -1,17 +1,17 @@
 import React from 'react';
 import ForgeReconciler, { Form, Label, Stack, Text, Textfield, useForm, useProductContext } from '@forge/react';
-import { view } from '@forge/bridge';
+import { events, view } from '@forge/bridge';
+import { stepInputs } from '../lib/stepInputs.js';
 
-const DEFAULTS = { issueKey: '{{issue.key}}', agentResponse: '{{agentResponse}}' };
-
-function StepForm({ inputs }) {
-  const { handleSubmit, register, getValues } = useForm({ defaultValues: { ...DEFAULTS, ...inputs } });
-  const save = (more = {}) => view.submit({ ...getValues(), ...more });
-  // Pass the defaults on at once, so the step can be saved without typing anything.
-  React.useEffect(() => { save(); }, []);
+function StepForm({ saved, isValidating }) {
+  const { values, wasEmpty } = stepInputs(saved);
+  const { handleSubmit, register, getValues } = useForm({ defaultValues: values, disabled: isValidating });
+  // A new step opens with empty inputs. Save the two smart values for it, so it works without typing anything.
+  // Never save on opening otherwise: that would overwrite what an admin typed.
+  React.useEffect(() => { if (wasEmpty) view.submit(values); }, []);
   const field = (name) => {
-    const { onChange, ...rest } = register(name, { required: true });
-    return <Textfield {...rest} onChange={(e) => { onChange(e); save({ [name]: e.target.value }); }} />;
+    const { onChange, ...rest } = register(name, { required: true, disabled: isValidating });
+    return <Textfield {...rest} onChange={(e) => { onChange(e); view.submit({ ...getValues(), [name]: e.target.value }); }} />;
   };
   return (
     <Form onSubmit={handleSubmit((data) => view.submit(data))}>
@@ -26,7 +26,12 @@ function StepForm({ inputs }) {
 
 const App = () => {
   const context = useProductContext();
-  return context ? <StepForm inputs={context.extension?.data?.inputs || {}} /> : <Text>Loading…</Text>;
+  const [isValidating, setIsValidating] = React.useState(false);
+  React.useEffect(() => {
+    const sub = events.on('AUTOMATION_ACTION_VALIDATE_RULE_EVENT', (e) => setIsValidating(!!e?.isValidating));
+    return () => { sub.then((s) => s.unsubscribe()); };
+  }, []);
+  return context ? <StepForm saved={context.extension?.data?.inputs} isValidating={isValidating} /> : <Text>Loading…</Text>;
 };
 
 ForgeReconciler.render(<React.StrictMode><App /></React.StrictMode>);

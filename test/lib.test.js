@@ -516,3 +516,10 @@ test('open issues have no real decision, and the result says so instead of leavi
   assert.match(againstRealDecisions([]), /no real decision.*Do not say/);
   assert.deepEqual(againstRealDecisions([{ revealed: { priorityMatch: true, duplicateMatch: false } }, { revealed: { priorityMatch: false, duplicateMatch: false } }]), { priorityExact: '1 of 2', duplicatesRight: '0 of 2' });
 });
+
+test('automation step: empty inputs get the smart values, typed ones are kept and not saved again', async () => {
+  const { stepInputs } = await import('../src/lib/stepInputs.js');
+  const full = { issueKey: '{{issue.key}}', agentResponse: '{{agentResponse}}' };
+  for (const s of [undefined, {}, { issueKey: '', agentResponse: '' }]) assert.deepEqual(stepInputs(s), { values: full, wasEmpty: true });
+  assert.deepEqual(stepInputs({ issueKey: '{{triggerIssue.key}}', agentResponse: '{{agentResponse}}' }), { values: { ...full, issueKey: '{{triggerIssue.key}}' }, wasEmpty: false });
+});
