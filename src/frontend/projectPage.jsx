@@ -228,7 +228,7 @@ const App = () => {
         <History items={own.history} />
         {demo?.done && <Text size="small">{`Demo space: the closed issues here are ${demoInfo.closed} real Apache Kafka issues, so "your team" means Kafka's maintainers. ${demoInfo.duplicates} of the newest ${demoInfo.tested} are duplicates, more than usual, so the test has enough to score. We wrote the ${demoInfo.open} open ones labelled tally-staged.`}</Text>}
         {demo?.warnings?.length > 0 && <Text size="small">{demo.warnings.join(' ')}</Text>}
-        {!demo?.done && !own.scored && (
+        {!demo?.done && !own.scored && !sample && (
           <Box xcss={card}>
             <Stack space="space.100">
               <Text><Strong>New site with no closed issues?</Strong>{` Load a demo team: ${demoInfo.closed} closed issues from Apache Kafka's public Jira with their real priorities and duplicate links, plus ${demoInfo.open} open ones. Use an empty space.`}</Text>
@@ -252,11 +252,13 @@ const App = () => {
         <TabPanel>
           <Box paddingBlock="space.200">
             <Stack space="space.200">
-              <Text>{`No closed issues yet? Practise on ${sampleInfo.history + sampleInfo.test} real issues from Apache ${sampleInfo.project}'s public Jira, loaded here as seeded sample data. Practice results only let Tally act on the practice issues, never on yours.`}</Text>
+              <Text>{demo && !sample
+                ? 'Practice is a separate run on sample issues. This space uses the demo team instead, so there is nothing to load here.'
+                : `Practice uses ${sampleInfo.history + sampleInfo.test} real issues from Apache Kafka's public Jira, loaded as seeded sample data. Its results only let Tally act on the practice issues, never on yours.`}</Text>
               {practiced > 0 && <Permissions track={practice} minScored={min} scope="in practice yet" />}
               {practiced > 0 && <Text size="small">{`Agent v${r.currentVersion}: ${practiced} of ${sample?.testTotal || practiced} practice issues, scored against what Kafka's maintainers decided.`}</Text>}
               <History items={r.history} />
-              {(!sampleReady || loadingSample) && (
+              {(!sampleReady || loadingSample) && !(demo && !sample) && (
                 <Stack space="space.100">
                   {(loadingSample || (sample && !sample.done)) && (
                     <Stack space="space.050">
