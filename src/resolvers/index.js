@@ -54,7 +54,7 @@ resolver.define('setForce', async (req) => {
   const s = await getSettings(projectKey);
   s.force = { ...s.force, [field]: !!value };
   await setSettings(projectKey, s);
-  await append(projectKey, { kind: 'setting', field, forceAsksFirst: !!value, by: req.context.accountId });
+  await append(projectKey, { kind: 'setting', field, forceAsksFirst: !!value, by: 'person' });
   return s;
 });
 
@@ -84,9 +84,9 @@ resolver.define('accept', async (req) => {
   try {
     const { issueKey, st } = await guardEdit(req);
     const field = req.payload.field;
-    await append(st.project, { kind: 'accept', callId: st.callId, issueKey, field, by: req.context.accountId });
+    await append(st.project, { kind: 'accept', callId: st.callId, issueKey, field, by: 'person' });
     if (st.mode === 'live') await append(st.project, { kind: 'outcome', callId: st.callId, issueKey, field, result: 'accepted' });
-    await applyField(st.project, issueKey, field, req.context.accountId);
+    await applyField(st.project, issueKey, field, 'person');
     return { ok: true };
   } catch (e) { return { error: e.message }; }
 });
@@ -97,7 +97,7 @@ resolver.define('reject', async (req) => {
     const field = req.payload.field;
     const f = st.fields[field];
     if (!f || f.status !== 'suggested') return { error: 'Nothing to reject.' };
-    await append(st.project, { kind: 'reject', callId: st.callId, issueKey, field, by: req.context.accountId });
+    await append(st.project, { kind: 'reject', callId: st.callId, issueKey, field, by: 'person' });
     if (st.mode === 'live') {
       const issue = await jira.getIssue(issueKey);
       await append(st.project, { kind: 'outcome', callId: st.callId, issueKey, field, result: 'rejected', finalPriority: issue.priority });
@@ -111,7 +111,7 @@ resolver.define('reject', async (req) => {
 resolver.define('undo', async (req) => {
   try {
     const { issueKey, st } = await guardEdit(req);
-    await undoField(st.project, issueKey, req.payload.field, req.context.accountId);
+    await undoField(st.project, issueKey, req.payload.field, 'person');
     return { ok: true };
   } catch (e) { return { error: e.message }; }
 });

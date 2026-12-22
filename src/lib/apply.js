@@ -4,7 +4,8 @@ import * as jira from './jira.js';
 import { duplicateAction } from './guards.js';
 import { append, getIssueState, setIssueState } from './store.js';
 
-/** Apply one field of a call. Returns the action record. `by` is 'auto' or an accountId (accepted). */
+/** Apply one field of a call. Returns the action record. `by` is 'auto' or 'person'. Tally stores no account IDs:
+ * who did it is checked by Jira permissions at the time, not kept. */
 export async function applyField(project, issueKey, field, by) {
   const st = await getIssueState(issueKey);
   if (!st) throw new Error('no Tally call on this issue');

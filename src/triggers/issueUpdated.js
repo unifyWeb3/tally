@@ -22,7 +22,7 @@ export async function issueUpdated(event) {
     if (!hit || !f || f.status !== 'applied' || f.appliedBy !== 'auto' || f.outcome) continue;
     if (Date.now() - new Date(f.appliedAt).getTime() > WEEK) continue;
     const finalPriority = field === 'priority' ? (items.find((i) => i.field === 'priority')?.toString || null) : null;
-    await append(st.project, { kind: 'outcome', callId: st.callId, issueKey: key, field, result: 'reverted', finalPriority, by: event.atlassianId || null });
+    await append(st.project, { kind: 'outcome', callId: st.callId, issueKey: key, field, result: 'reverted', finalPriority, by: 'person' });
     st.fields[field] = { ...f, outcome: 'reverted' };
     changed = true;
   }

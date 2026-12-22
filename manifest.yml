@@ -12,6 +12,13 @@ modules:
         - get-batch
         - submit-calls
         - get-record
+  rovo:mcp:
+    - key: tally-mcp
+      name: Tally triage record
+      tools:
+        - get-batch
+        - submit-calls
+        - get-record
   action:
     - key: get-batch
       name: Get batch to triage
@@ -110,6 +117,14 @@ permissions:
     - write:jira-work
     - storage:app
 app:
+  rovo:
+    tag: tally
+    description: Jira triage that seals each call, scores it against real outcomes, and earns autonomy
+    keywords:
+      - triage
+      - duplicates
+      - priority
+      - track-record
   runtime:
     name: nodejs26.x
     memoryMB: 256

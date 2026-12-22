@@ -27,7 +27,7 @@ export async function submitCalls(payload, context) {
   } catch (e) {
     return { error: e.message };
   }
-  const { projectKey, accountId } = auth;
+  const { projectKey } = auth;
   let raw;
   try {
     raw = parseCalls(payload?.callsJson);
@@ -61,7 +61,7 @@ export async function submitCalls(payload, context) {
       const sealed = await append(projectKey, {
         kind: 'call', callId: randomUUID(), agentVersion: AGENT_VERSION, mode: snap.mode, issueKey: call.issueKey, sampleId: issue.sampleId || null,
         priority: call.priority, duplicateOf: call.duplicateOf, confidence: call.confidence,
-        evidenceIds: call.evidenceIds, evidenceKeys, reason: call.reason, baselines: snap.baselines, by: accountId,
+        evidenceIds: call.evidenceIds, evidenceKeys, reason: call.reason, baselines: snap.baselines, by: 'person',
       });
       await jira.setProperty(call.issueKey, 'tally.call', { callId: sealed.callId, seq: sealed.seq, hash: sealed.hash, sealedAt: sealed.sealedAt });
 
