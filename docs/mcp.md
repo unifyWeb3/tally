@@ -37,5 +37,8 @@ For Claude Code, copy the `check-before-filing` folder into `.claude/skills/` in
 
 ## Tested
 
-`get-record` has answered a client outside Atlassian ([log](../evidence/mcp-external-client.txt)). The other three have
-unit tests but have not been called from an outside client yet.
+On 22 December 2026 all four tools answered Claude Code, a client outside Atlassian, on our own test site
+([log](../evidence/mcp-four-tools.txt)). An unknown project, an unknown issue and a wrong field each got a clear error.
+With the skill loaded, the client was asked to file a bug that already existed: it searched first, named the existing
+issue and asked before creating anything. That client had no tool for creating issues, so the test shows what it said,
+not that it held back. We haven't tried other clients.

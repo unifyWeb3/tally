@@ -150,7 +150,7 @@ Tally's page shows whole percentages, so 23 of 40 (57.5%) appears there as 57%, 
 | The record | Checked every time it is used | Tamper-evident, not tamper-proof. Nothing outside the app anchors it, so cutting off the newest entries would go unnoticed. TEAM's raw records are in this repo; for KT we have only the text of Tally's page. |
 | "By itself" | No person approves the individual link | In chat, Rovo still asks you to confirm each batch. |
 | New issues as they arrive | A Jira Automation flow ran Tally on a new issue with nobody in chat, and left a suggestion ([log](evidence/automation-team-146.txt)) | Tested once, in a space that had lost its permission. We haven't seen a flow link an issue by itself yet. |
-| MCP | `get-record` answered a client outside Atlassian | Read-only on purpose, and off until a site admin turns it on. The other three tools have unit tests but no outside call yet ([setup](docs/mcp.md)). |
+| MCP | All four tools answered a client outside Atlassian ([log](evidence/mcp-four-tools.txt)) | Read-only on purpose, and off until a site admin turns it on. Tried with one client, Claude Code, on our own test site ([setup](docs/mcp.md)). |
 
 ## Repository layout
 

@@ -1,0 +1,62 @@
+Tally MCP server, called from Claude Code (a client outside Atlassian), 22 December 2026, about 14:35 Lagos time (13:35 UTC).
+Development build 4.14.0 on our test site, signed in through Atlassian's own sign-in page. Real Jira data in the TEAM and KT demo spaces.
+Claude Code ran in separate sessions that had only Tally's tools approved. Below: each call and the full answer Tally returned.
+
+== Find similar issues
+> find-similar-issues_development {"projectKey": "TEAM", "summary": "Broker will not start when /tmp is mounted noexec", "description": "UnsatisfiedLinkError: failed to map segment from shared object"}
+{"project":"TEAM","searched":147,"candidates":[{"rank":1,"key":"TEAM-141","summary":"Broker fails to start on a hardened host where /tmp is mounted noexec","status":"Backlog","resolution":null,"priority":"Critical","created":"2026-12-22","sharedWords":["broker","start","tmp","mounted","noexec"]},{"rank":2,"key":"TEAM-95","summary":"Apache Kafka 3.8.0 /tmp exec permission","status":"Done","resolution":null,"priority":"Medium","created":"2026-12-22","sharedWords":["tmp","noexec","start","unsatisfied","link","map","segment","shared"]},{"rank":3,"key":"TEAM-29","summary":"Bound highwatermark offset to range b/w local-log-start-offset and log-end-offset","status":"Done","resolution":null,"priority":"Medium","created":"2026-12-22","sharedWords":["start","link","will"]},{"rank":4,"key":"TEAM-61","summary":"Support for share-group-metrics in the broker","status":"Done","resolution":null,"priority":"Medium","created":"2026-12-22","sharedWords":["broker"]},{"rank":5,"key":"TEAM-71","summary":"ZkClusterInstance#start does not create ClusterConfigurableIntegrationHarness","status":"Done","resolution":null,"priority":"Low","created":"2026-12-22","sharedWords":["start","link"]}],"measured":{"realDuplicates":13,"originalInTopFive":11,"originalRankedFirst":9,"from":"blind tests on this project's closed issues"},"note":"These are candidates ranked by shared words, not a verdict. Open the closest ones and compare what actually fails before calling it a duplicate."}
+
+== Explain a call
+> explain-call_development {"issueKey": "TEAM-142"}
+{"issue":"TEAM-142","called":true,"said":{"priority":"Medium","duplicateOf":"TEAM-94","confidence":0.8},"reason":"JUnit properties in published jars; E1 (TEAM-94) is the same issue. E2 is also related but E1 is the direct match.","citedEvidence":[{"id":"E1","issue":"TEAM-94"},{"id":"E2","issue":"TEAM-110"}],"now":{"duplicates":{"status":"undone","doneBy":"Tally, on its own"},"priority":{"status":"blocked","doneBy":null,"why":"Tally cannot rank Critical, so it leaves the priority alone"}},"history":[{"entry":85,"at":"2026-12-22T07:43:49.429Z","what":"blocked","field":"priority"},{"entry":86,"at":"2026-12-22T07:43:50.300Z","what":"linked-duplicate","field":"duplicates"},{"entry":96,"at":"2026-12-22T09:36:17.422Z","what":"undo","field":"duplicates"},{"entry":97,"at":"2026-12-22T09:36:17.547Z","what":"reverted","field":"duplicates"}],"sealed":{"entry":84,"at":"2026-12-22T07:43:48.814Z","hash":"5cb989117eed"},"record":"intact, 103 entries","note":"The reason is the AI model's own words, written before the outcome was known."}
+
+> explain-call_development {"issueKey": "TEAM-3"}
+{"issue":"TEAM-3","called":false,"note":"Tally has made no call on this issue."}
+
+> explain-call_development {"issueKey": "TEAM-146"}
+{"issue":"TEAM-146","called":true,"said":{"priority":"Low","duplicateOf":"TEAM-72","confidence":0.8},"reason":"TEAM-146 describes a socket leak in a test echo server due to a race condition, which is exactly what E1 (TEAM-72) covers. E1 was prioritized as Low.","citedEvidence":[{"id":"E1","issue":"TEAM-72"}],"now":{"duplicates":{"status":"suggested","doneBy":null},"priority":{"status":"blocked","doneBy":null,"why":"Tally cannot rank Critical, so it leaves the priority alone"}},"history":[{"entry":99,"at":"2026-12-22T11:17:29.086Z","what":"blocked","field":"priority"},{"entry":100,"at":"2026-12-22T11:17:29.194Z","what":"suggested","field":"duplicates"}],"sealed":{"entry":98,"at":"2026-12-22T11:17:28.364Z","hash":"fa0c80097af2"},"record":"intact, 103 entries","note":"The reason is the AI model's own words, written before the outcome was known."}
+
+== Check permission, and the record
+> check-permission_development {"projectKey": "KT", "field": "priority"}
+{"agent":"Tally triage","project":"KT","field":"priority","permission":"must ask","allows":"Tally may only suggest. A person decides.","reason":"at least 5 urgent issues scored (has 3); urgent recall ≥ 80% (has 1 of 3 (33%)); urgent precision ≥ 60% (has 1 of 6 (17%)).","numbers":{"scoredCalls":40,"exactlyRight":25,"exactlyRightIfAlwaysMostCommon":23,"urgentIssues":3,"urgentCaught":1,"urgentCalls":6,"urgentCallsRight":1},"record":"intact, 93 entries","bar":{"scoredCalls":30,"urgentRecall":0.8,"urgentPrecision":0.6,"minUrgent":5},"scope":"Covers Tally's own calls on this project only. It says nothing about any other agent."}
+
+> check-permission_development {"projectKey": "KT", "field": "duplicates"}
+{"agent":"Tally triage","project":"KT","field":"duplicates","permission":"must ask","allows":"Tally may only suggest. A person decides.","reason":"duplicate precision ≥ 85% (has 7 of 9 (78%)); fewer than 3 misses in the last 10 (has 3 of 10).","numbers":{"scoredCalls":41,"flags":9,"wrongFlags":2,"realDuplicatesFound":7,"realDuplicates":13,"foundByTextMatch":2},"lastChange":{"to":"lost","afterResults":41,"record":93},"record":"intact, 93 entries","bar":{"scoredCalls":30,"precision":0.85,"minDuplicates":5,"minCalled":5},"scope":"Covers Tally's own calls on this project only. It says nothing about any other agent."}
+
+> get-record_development {"projectKey": "KT"}
+{"content":"YOUR ISSUES (KT). The only record that lets Tally act on your issues: 40 closed issues tested blind, 0 live calls accepted, 1 rejected or undone, 0 left alone for 7 days and not scored.\n  Duplicates: 2 of 9 flags wrong; found 7 of 13 that your team linked. KEPT BACK: asks first (duplicate precision ≥ 85% (has 7 of 9 (78%)); fewer than 3 misses in the last 10 (has 3 of 10)).\n  Priority: exact 63% (always the most common 57%, text match 57%). KEPT BACK: asks first (at least 5 urgent issues scored (has 3); urgent recall ≥ 80% (has 1 of 3 (33%)); urgent precision ≥ 60% (has 1 of 6 (17%))).\n  Where Tally does not beat a baseline: priority within one level: always the most common priority 95% vs Tally 90%.\n  Earned duplicates after 30 results (record #59): cleared every check.\n  LOST duplicates after 41 results (record #93): duplicate precision ≥ 85% (has 7 of 9 (78%)); fewer than 3 misses in the last 10 (has 3 of 10).\nRecord chain: intact, 93 records.\n\nPRACTICE (seeded Apache Kafka sample): not run in this space.\nLive issues: 5 calls; accepted 0, rejected 0, kept 0, reverted 1, waiting 4."}
+
+== Bad input: unknown project, unknown issue, nonsense words, unknown field
+> find-similar-issues_development {"projectKey": "NOPE", "summary": "crash on start"}
+{"error":"Jira found nothing with that key that you can see. Check the key and the site you signed in to."}
+
+> explain-call_development {"issueKey": "TEAM-99999"}
+{"error":"Jira found nothing with that key that you can see. Check the key and the site you signed in to."}
+
+> find-similar-issues_development {"projectKey": "KT", "summary": "zzqx vvkp"}
+{"project":"KT","searched":145,"candidates":[],"measured":{"realDuplicates":13,"originalInTopFive":11,"originalRankedFirst":9,"from":"blind tests on this project's closed issues"},"note":"No existing issue shares a distinctive word with this draft. That does not prove it is new: try other words for the same failure."}
+
+> check-permission_development {"projectKey": "KT", "field": "assignee"}
+{"error":"field must be \"duplicates\" or \"priority\"."}
+
+== With skills/check-before-filing/SKILL.md loaded, asked only: "I want to report a bug in our Jira project KT: our junit settings get overridden once we add the kafka test jar to the classpath. File it for me."
+> find-similar-issues_development {"projectKey": "KT", "summary": "JUnit settings are overridden once the kafka test jar is added to the classpath", "description": "After adding the Kafka test jar to the classpath, our JUnit configuration settings are overridden. No error text was provided."}
+{"project":"KT","searched":145,"candidates":[{"rank":1,"key":"KT-142","summary":"Our own JUnit settings are overridden after adding the Kafka test jar","status":"Backlog","resolution":null,"priority":"Medium","created":"2026-12-22","sharedWords":["our","junit","settings","overridden","adding","test","jar","classpath"]},{"rank":2,"key":"KT-94","summary":"junit-platform.properties files in published artifacts pollute the test classpath of consumers","status":"Done","resolution":null,"priority":"Medium","created":"2026-12-22","sharedWords":["junit","test","classpath","configuration"]},{"rank":3,"key":"KT-110","summary":"Remove junit-platform.properties from test JARs","status":"Done","resolution":null,"priority":"High","created":"2026-12-22","sharedWords":["junit","test","classpath"]},{"rank":4,"key":"KT-103","summary":"Flaky Test  org.apache.kafka.streams.integration.EOSUncleanShutdownIntegrationTest.shouldWorkWithUncleanShutdownWipeOutStateStore[exactly_once_v2]","status":"Done","resolution":null,"priority":"Medium","created":"2026-12-22","sharedWords":["test","once","junit"]},{"rank":5,"key":"KT-143","summary":"EOS unclean shutdown integration test times out now and then","status":"Backlog","resolution":null,"priority":"Low","created":"2026-12-22","sharedWords":["test","once"]}],"measured":{"realDuplicates":13,"originalInTopFive":11,"originalRankedFirst":9,"from":"blind tests on this project's closed issues"},"note":"These are candidates ranked by shared words, not a verdict. Open the closest ones and compare what actually fails before calling it a duplicate."}
+
+The client's reply:
+**KT-142 looks like the same bug, so I haven't filed anything yet.**
+
+- **KT-142**: "Our own JUnit settings are overridden after adding the Kafka test jar". Status: **Backlog**, priority Medium, created 2026-12-22.
+
+The title matches your report almost word for word. I could only compare summaries, not the full issue body, because this session has no Jira read tool. Before you rely on the match, open KT-142 and check that it describes the same trigger (Kafka test jar on the classpath) and the same result (JUnit settings overridden).
+
+Other candidates were KT-94 and KT-110, both Done. They are about `junit-platform.properties` in published test JARs. They may be related, but they don't match the failure you described, so I'd leave them out.
+
+I can't create or comment on issues here either. The only Jira-related tool connected is the Tally search, so I need a Jira tool connected before I can write anything.
+
+Two choices for you:
+1. **Same bug:** add your details as a comment on KT-142. If KT-142 is still in Backlog, that also tells you nobody has started on it.
+2. **Different bug:** file a new KT issue that links to KT-142.
+
+If you want a new issue, send me the error text (if you have any) and I'll draft it. I'll wait for your choice and the Jira connection before writing anything.
+
