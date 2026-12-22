@@ -17,6 +17,9 @@ modules:
     - key: tally-mcp
       name: Tally triage record
       tools:
+        - find-similar-issues
+        - check-permission
+        - explain-call
         - get-record
   action:
     - key: get-batch
@@ -67,6 +70,54 @@ modules:
           type: string
           required: true
           description: The Jira project key.
+    - key: find-similar-issues
+      name: Find similar issues
+      function: findSimilar
+      actionVerb: GET
+      description: Read-only. Use before reporting a bug to check whether it is already in Jira. Returns up to 5 existing issues, closest first, with the words they share and how often this search was right in blind tests. Candidates, not a verdict. Nothing is stored.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN.
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: The bug in one line, for example "App crashes when saving a large file".
+        description:
+          title: Description
+          type: string
+          required: false
+          description: What happens, including any error message. Do not include passwords or customer data.
+    - key: check-permission
+      name: Check Tally's permission
+      function: checkPermission
+      actionVerb: GET
+      description: Read-only. Says whether the Tally triage agent may currently act alone or must ask a person, for one field in one Jira project, with the reason and the numbers behind it. It reports Tally's own permission only and says nothing about any other agent.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN.
+        field:
+          title: Field
+          type: string
+          required: true
+          description: Either "duplicates" or "priority".
+    - key: explain-call
+      name: Explain a Tally call
+      function: explainCall
+      actionVerb: GET
+      description: Read-only. Use when someone asks why Tally linked an issue, suggested a priority or left it alone. Returns what Tally said, the evidence it cited, what it changed, what people did next, and its entry in the sealed record.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example KAN-123.
     - key: seal-agent-call
       name: Tally - seal and act on the agent's call
       function: sealAgentCall
@@ -132,6 +183,12 @@ modules:
       handler: index.submitCalls
     - key: getRecord
       handler: index.getRecord
+    - key: checkPermission
+      handler: index.checkPermission
+    - key: findSimilar
+      handler: index.findSimilar
+    - key: explainCall
+      handler: index.explainCall
     - key: sealAgentCall
       handler: index.sealAgentCall
     - key: resolver

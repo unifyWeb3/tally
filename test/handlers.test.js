@@ -17,8 +17,8 @@ registerHooks({
 const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
 const handlers = [...manifest.matchAll(/handler:\s*index\.(\w+)/g)].map((m) => m[1]);
 
-test('manifest lists the seven handlers', () => {
-  assert.deepEqual(handlers.sort(), ['getBatch', 'getRecord', 'issueUpdated', 'resolver', 'sealAgentCall', 'submitCalls', 'sweep']);
+test('manifest lists the ten handlers', () => {
+  assert.deepEqual(handlers.sort(), ['checkPermission', 'explainCall', 'findSimilar', 'getBatch', 'getRecord', 'issueUpdated', 'resolver', 'sealAgentCall', 'submitCalls', 'sweep']);
 });
 
 test('src/index.js loads and exports every manifest handler as a function', async () => {

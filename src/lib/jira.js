@@ -1,8 +1,8 @@
-// Jira REST v3 calls (asApp). Endpoints and scopes checked against the v3 OpenAPI spec, Dec 21 2026.
+// Jira REST v3 calls (asApp unless a call says asUser). Endpoints and scopes checked against the v3 OpenAPI spec, Dec 21 2026.
 import api, { route } from '@forge/api';
 
-async function call(method, path, body) {
-  const res = await api.asApp().requestJira(path, {
+async function call(method, path, body, client = api.asApp()) {
+  const res = await client.requestJira(path, {
     method,
     headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
@@ -61,16 +61,17 @@ export function readMyPermissions(body) {
 
 export const ISSUE_FIELDS = ['summary', 'description', 'issuetype', 'components', 'created', 'status', 'resolution', 'priority', 'labels', 'project', 'issuelinks'];
 
-export async function search(jql, { fields = ISSUE_FIELDS, max = 50, properties = ['tally.sample'] } = {}) {
+export async function search(jql, { fields = ISSUE_FIELDS, max = 50, properties = ['tally.sample'], asUser = false } = {}) {
   const out = [];
   let nextPageToken;
+  const client = asUser ? api.asUser() : api.asApp();
   do {
     const n = Math.min(100, max - out.length);
     const f = fields.join(',');
     const p = properties.join(',');
     const page = await call('GET', nextPageToken
       ? route`/rest/api/3/search/jql?jql=${jql}&maxResults=${n}&fields=${f}&properties=${p}&nextPageToken=${nextPageToken}`
-      : route`/rest/api/3/search/jql?jql=${jql}&maxResults=${n}&fields=${f}&properties=${p}`);
+      : route`/rest/api/3/search/jql?jql=${jql}&maxResults=${n}&fields=${f}&properties=${p}`, undefined, client);
     out.push(...(page.issues || []));
     nextPageToken = page.nextPageToken;
   } while (nextPageToken && out.length < max);
@@ -80,6 +81,12 @@ export async function search(jql, { fields = ISSUE_FIELDS, max = 50, properties 
 export async function getIssue(key) {
   const i = await call('GET', route`/rest/api/3/issue/${key}?fields=${ISSUE_FIELDS.join(',')}&properties=tally.sample`);
   return simplify(i);
+}
+
+/** The project of an issue the calling person can see. Runs asUser, so Jira refuses if they can't. */
+export async function visibleIssueProject(key) {
+  const i = await call('GET', route`/rest/api/3/issue/${key}?fields=project`, undefined, api.asUser());
+  return i.fields?.project?.key;
 }
 
 /** Flatten a Jira issue. Sample issues keep their original Apache date and outcome in the tally.sample property. */

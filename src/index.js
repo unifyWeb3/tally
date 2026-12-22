@@ -3,6 +3,8 @@ export { submitCalls } from './actions/submitCalls.js';
 export { getRecord } from './actions/getRecord.js';
 export { sealAgentCall } from './actions/sealAgentCall.js';
 export { checkPermission } from './actions/checkPermission.js';
+export { findSimilar } from './actions/findSimilar.js';
+export { explainCall } from './actions/explainCall.js';
 export { handler as resolver } from './resolvers/index.js';
 export { issueUpdated } from './triggers/issueUpdated.js';
 export { sweep } from './triggers/sweep.js';
