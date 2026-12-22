@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import * as jira from '../lib/jira.js';
 import { authorizedProject } from '../lib/context.js';
-import { validateCall, checkIssue, checkPriority, checkDuplicate, duplicateAction } from '../lib/guards.js';
+import { validateCall, checkIssue, checkPriority, prioritySetByPerson, checkDuplicate, duplicateAction } from '../lib/guards.js';
 import { append, readChain, getSample, getSettings, getEvidenceSnapshot, getIssueState, setIssueState } from '../lib/store.js';
 import { buildRecord } from '../lib/record.js';
 import { applyField } from '../lib/apply.js';
@@ -72,8 +72,8 @@ export async function submitCalls(payload, context) {
       };
       const did = {};
       // Priority
-      const hist = await jira.priorityHistory(call.issueKey, null);
-      const pg = checkPriority({ current: issue.priority, proposed: call.priority, setByHuman: hist.setByHuman });
+      const changes = await jira.priorityHistory(call.issueKey);
+      const pg = checkPriority({ current: issue.priority, proposed: call.priority, setByHuman: prioritySetByPerson({ changes, mode: snap.mode }) });
       if (!pg.ok) state.fields.priority = { value: call.priority, status: 'blocked', reason: pg.reason };
       else if (!pg.change) state.fields.priority = { value: call.priority, status: 'unchanged' };
       else state.fields.priority = { value: call.priority, status: 'suggested', from: issue.priority };

@@ -14,8 +14,7 @@ test('no stored record or state carries an account ID', () => {
   for (const f of files('src')) {
     const src = readFileSync(f, 'utf8');
     // Any `by:` written to the chain or issue state must be a role, never an identity.
-    // jira.js only reads Jira's changelog in memory (priorityHistory) and stores nothing.
-    if (!f.endsWith('jira.js')) for (const m of src.matchAll(/\bby:\s*([^,}\n]+)/g)) {
+    for (const m of src.matchAll(/\bby:\s*([^,}\n]+)/g)) {
       assert.match(m[1].trim(), /^'(person|auto)'$|^by$/, `${f}: by: ${m[1].trim()}`);
     }
     for (const m of src.matchAll(/\b(applyField|undoField)\([^)]*\)/g)) {

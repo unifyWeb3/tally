@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { seal, verify, canonicalJSON, GENESIS } from '../src/lib/chain.js';
-import { validateCall, checkPriority, checkDuplicate, checkIssue, duplicateAction, undoPlan } from '../src/lib/guards.js';
+import { validateCall, checkPriority, prioritySetByPerson, checkDuplicate, checkIssue, duplicateAction, undoPlan } from '../src/lib/guards.js';
 import { scoreAll, isMiss } from '../src/lib/score.js';
 import { decide, AUTONOMY } from '../src/lib/autonomy.js';
 import { keyTerms, evidenceJql, textMatchBaseline, modePriority } from '../src/lib/evidence.js';
@@ -81,6 +81,22 @@ test('guards: never lower a priority a human set, but may raise it', () => {
   assert.equal(checkPriority({ current: 'High', proposed: 'Low', setByHuman: false }).ok, true);
   assert.equal(checkPriority({ current: null, proposed: 'Low', setByHuman: false }).change, true);
   assert.equal(checkPriority({ current: 'Low', proposed: 'Low', setByHuman: true }).change, false);
+});
+
+test('guards: a level Tally cannot rank is left alone (TL2-273: Critical, proposed Low)', () => {
+  for (const setByHuman of [true, false]) {
+    assert.equal(checkPriority({ current: 'Critical', proposed: 'Low', setByHuman }).ok, false);
+    assert.equal(checkPriority({ current: 'Critical', proposed: 'Highest', setByHuman }).ok, false);
+  }
+});
+
+test('guards: a priority chosen at creation counts as set by a person on live issues', () => {
+  assert.equal(prioritySetByPerson({ changes: [], mode: 'live' }), true);
+  assert.equal(prioritySetByPerson({ changes: [], mode: 'sample' }), false);
+  assert.equal(prioritySetByPerson({ changes: [{ byType: 'atlassian' }], mode: 'sample' }), true);
+  assert.equal(prioritySetByPerson({ changes: [{ byType: 'atlassian' }, { byType: 'app' }], mode: 'live' }), false);
+  const setByHuman = prioritySetByPerson({ changes: [], mode: 'live' });
+  assert.equal(checkPriority({ current: 'High', proposed: 'Low', setByHuman }).ok, false);
 });
 
 test('guards: duplicate target must exist, share the project, be older and not point back', () => {

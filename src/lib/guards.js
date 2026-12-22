@@ -36,9 +36,23 @@ export function checkIssue(issue, projectKey) {
   return { ok: true };
 }
 
-/** Priority change: never lower a priority a human set. */
+/**
+ * Did a person set the current priority? `changes` is the issue's priority changelog, oldest first.
+ * Jira logs no change for a priority chosen at creation, so with no changes a live issue's priority
+ * counts as a person's (it may be the default; Tally cannot tell, so it stays on the safe side).
+ * Sample issues are created by Tally's own loader.
+ */
+export function prioritySetByPerson({ changes = [], mode }) {
+  const last = changes.at(-1);
+  return last ? last.byType !== 'app' : mode !== 'sample';
+}
+
+/** Priority change: never lower a priority a human set, never touch a level Tally cannot rank. */
 export function checkPriority({ current, proposed, setByHuman }) {
   if (!current || current === proposed) return { ok: true, change: current !== proposed };
+  if (rank(current) < 0 || rank(proposed) < 0) {
+    return { ok: false, reason: `Tally cannot rank ${rank(current) < 0 ? current : proposed}, so it leaves the priority alone` };
+  }
   if (setByHuman && rank(proposed) < rank(current)) {
     return { ok: false, reason: `a person set ${current}; Tally never lowers a human's priority` };
   }

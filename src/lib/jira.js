@@ -161,15 +161,14 @@ export async function reopen(key, statusName) {
   await call('POST', route`/rest/api/3/issue/${key}/transitions`, { transition: { id: back.id } });
 }
 
-/** Did a person (not this app) last set the priority? Reads the changelog. */
-export async function priorityHistory(key, appAccountId) {
+/** The issue's priority changes, oldest first, with who made them ('atlassian' person or 'app'). */
+export async function priorityHistory(key) {
   const log = await getChangelog(key);
   const changes = [];
   for (const h of log.values || []) {
     for (const item of h.items || []) {
-      if (item.field === 'priority') changes.push({ by: h.author?.accountId, byType: h.author?.accountType, from: item.fromString, to: item.toString, at: h.created });
+      if (item.field === 'priority') changes.push({ byType: h.author?.accountType, from: item.fromString, to: item.toString, at: h.created });
     }
   }
-  const last = changes.at(-1);
-  return { changes, setByHuman: !!last && last.byType === 'atlassian' && last.by !== appAccountId };
+  return changes;
 }
