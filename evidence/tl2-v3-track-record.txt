@@ -1,0 +1,30 @@
+# TL2 agent v3 track record ("Show my track record" in Rovo), 60 sample calls.
+# Pasted by the user on 2026-12-21 at about 09:40 UTC; copied word for word.
+
+Here is my updated track record for project TL2, based on 60 sample calls scored against the Apache Kafka maintainers' real decisions:
+
+Duplicates
+Status: EARNED (I act on my own for this field).
+Precision: 100% (All 7 duplicates I identified were correct).
+Recall: 47% (Found 7 of 15 duplicates).
+Performance: I am outperforming the text match baseline, which has a precision of 57%.
+
+Priority
+Status: KEPT BACK (I must still ask for approval).
+Urgent Catch (Highest/High): I caught 4 of 7 urgent issues (57% recall), with a precision of 40% (4 of 10 urgent calls were correct).
+Exact Match: 48% (This is close to the "always-Medium" baseline of 52% and ahead of the text match baseline of 42%).
+Why it's kept back: I need to improve my urgent recall (at least 80%, currently 57%) and urgent precision (at least 60%, currently 40%).
+
+Where I lose to baselines
+Exact Priority: The "always-Medium" baseline (52%) is currently more accurate than my score (48%).
+Priority within one level: The "always-Medium" baseline (93%) is slightly ahead of my score (90%).
+
+# Per-run duplicate calls (from the same paste)
+Run 1: TL2-213->TL2-2, 214->5, 215->6, 216->1, 217->8, 221->4 (all correct).
+Run 3: TL2-239->TL2-212 (blocked by the old same-day guard; scored correct).
+Runs 2, 4, 5, 6: no duplicate calls. Run 5 missed TL2-254 and TL2-255.
+
+# Split by original report date (computed from src/data/answer-key.json and the calls above)
+Test issues dated before 2026-07-01: 9, all 9 real duplicates (TL2-213..221). Found 6 of 9.
+Test issues dated 2026-07-01 or later: 51, 6 real duplicates (TL2-238, 239, 242, 249, 254, 255). Found 1 of 6; 1 called, 1 right.
+The early-dated issues have few earlier issues to compare with, and their date alone signals a duplicate (judge finding, Gate 2 run 1).
