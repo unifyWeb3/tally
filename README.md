@@ -10,7 +10,7 @@ A Forge app for Jira and Rovo that finds duplicates and suggests priorities. It 
 already closed, with the answers hidden, and acts without asking only where it passes. When your team rejects or
 undoes too much of its work, it loses that permission automatically.
 
-**[Install Tally][install]** · Demo video: TODO · **[See a recorded run](#verify-it-yourself)** · **[Results](#results)**
+**[Install Tally][install]** · **[Demo video and website](https://tally-for-jira.vercel.app)** · **[See a recorded run](#verify-it-yourself)** · **[Results](#results)**
 
 </div>
 
