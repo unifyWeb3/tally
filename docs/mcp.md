@@ -16,7 +16,7 @@ a developer's rough draft. It is recomputed from the sealed records by [a test](
 returns the same count for your own project.
 
 **What it may see.** Both lookup tools search or open issues as the person asking, so Jira's own permissions apply.
-Drafts are not stored or logged. The triage agent can't use these tools, so it can't look up a blind-test answer.
+Drafts are not stored or logged. The triage agent can't use those two tools, so it can't look up a blind-test answer that way.
 
 ## Turn it on
 
@@ -27,7 +27,7 @@ Drafts are not stored or logged. The triage agent can't use these tools, so it c
    claude mcp add --transport http tally https://mcp.atlassian.com/forge/2d507bac-1604-4a41-b0bb-27d8ec5c1a71
    ```
 3. Sign in and choose the site when asked (in Claude Code, `/mcp`).
-4. Ask: "Has anyone reported this in project KAN: the app crashes when saving a large file?"
+4. Ask, with your own project key: "Has anyone reported this in project DEMO: our JUnit settings are overridden after adding the Kafka test jar?" The demo team has a match.
 
 ## The skill file
 

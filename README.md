@@ -6,7 +6,7 @@
 
 ### AI can triage your Jira issues without asking. **How far should you trust it?**
 
-One software team checked about 90 closures its AI was surest of: [at least one in five was wrong][vsc]. So you check
+One software team checked about 90 closures its AI proposed and was surest of: [at least one in five was wrong][vsc]. So you check
 everything yourself, or you guess.
 
 **Tally makes the AI earn it.** It is a Forge app for Jira and Rovo that finds duplicates and suggests priorities. It tests
@@ -93,7 +93,7 @@ flowchart LR
 | **1. Blind test** | The agent gets only the text and similar earlier issues, under made-up keys. The issue's own priority, status, resolution, links and real key are hidden, and remarks such as "duplicate of" are removed. | [`replay.js`](src/lib/replay.js), [`privacy.test.js`](test/privacy.test.js) |
 | **2. Sealed first** | Each call goes into an append-only hash chain. Only then is it compared with what your team decided. | [`submitCalls.js`](src/actions/submitCalls.js), [`chain.js`](src/lib/chain.js) |
 | **3. Scored** | Against your team's decision, and against two simple rivals: always picking the most common priority, and plain text matching. | [`score.js`](src/lib/score.js) |
-| **4. Permission** | Set by code, per field. It needs 30 results and must beat both rivals. Duplicates also need 5 flags with 85% right. Priority also needs 5 urgent issues, must catch 80% of them, and 60% of its urgent calls must be right. | [`autonomy.js`](src/lib/autonomy.js), [`permissions.test.js`](test/permissions.test.js) |
+| **4. Permission** | Set by code, per field. It needs 30 results and must beat both rivals: on duplicates, find more and be at least as precise; on priority, catch more urgent issues. Duplicates also need 5 flags with 85% right. Priority also needs 5 urgent issues, must catch 80% of them, and 60% of its urgent calls must be right. | [`autonomy.js`](src/lib/autonomy.js), [`permissions.test.js`](test/permissions.test.js) |
 | **5. Losing it** | Accepting, rejecting, undoing or editing the issue in Jira counts as a result. Silence doesn't. If any check fails, including 3 misses in the last 10, the field goes back to asking. Checked again before every call. | [`outcome.js`](src/lib/outcome.js), [lost in KT](evidence/demo-team-kt-lost.txt) |
 
 **Safety.** A duplicate must be one of the issues Tally showed the agent. Acting alone, Tally only links it; closing it
