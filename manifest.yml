@@ -15,7 +15,7 @@ modules:
         - get-record
   rovo:mcp:
     - key: tally-mcp
-      name: Tally triage record
+      name: Tally
       tools:
         - find-similar-issues
         - check-permission

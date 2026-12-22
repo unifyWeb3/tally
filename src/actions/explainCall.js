@@ -1,6 +1,6 @@
 // MCP tool explain-call (GET): why Tally linked, suggested or left one issue alone, from the sealed record. Reads only.
 import * as jira from '../lib/jira.js';
-import { authorizedProject } from '../lib/context.js';
+import { authorizedProject, plainError } from '../lib/context.js';
 import { readChain, getIssueState } from '../lib/store.js';
 import { callReport } from '../lib/callReport.js';
 
@@ -15,6 +15,6 @@ export async function explainCall(payload, context) {
     if (!state) return { issue: issueKey, called: false, note: 'Tally has made no call on this issue.' };
     return callReport(await readChain(state.project), state, issueKey);
   } catch (e) {
-    return { error: e.message };
+    return { error: plainError(e) };
   }
 }

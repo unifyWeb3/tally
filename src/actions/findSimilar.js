@@ -1,7 +1,7 @@
 // MCP tool find-similar-issues (GET): existing issues like a bug somebody is about to report. Reads only.
 // The search runs as the calling person, so it can only return issues they may see. The draft is never stored or logged.
 import * as jira from '../lib/jira.js';
-import { authorizedProject } from '../lib/context.js';
+import { authorizedProject, plainError } from '../lib/context.js';
 import { readChain } from '../lib/store.js';
 import { searchTerms } from '../lib/evidence.js';
 import { rankDraft, searchHitRate } from '../lib/similar.js';
@@ -33,6 +33,6 @@ export async function findSimilar(payload, context) {
         : 'No existing issue shares a distinctive word with this draft. That does not prove it is new: try other words for the same failure.',
     };
   } catch (e) {
-    return { error: e.message };
+    return { error: plainError(e) };
   }
 }
