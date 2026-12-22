@@ -5,6 +5,7 @@ import { readChain, getSample, getDemo, getSettings, setSettings, getIssueState,
 import { buildRecord, losses } from '../lib/record.js';
 import { loadStep, SAMPLE_INFO } from '../lib/sampleLoader.js';
 import { loadDemoStep, DEMO_INFO } from '../lib/demoLoader.js';
+import { recordedRun } from '../lib/recordedRun.js';
 import { applyField, undoField } from '../lib/apply.js';
 
 // @forge/resolver is CommonJS (exports.default = Resolver). With "type": "module", both Node and the
@@ -36,6 +37,9 @@ resolver.define('getProjectState', async (req) => {
     record: { chain: rec.chain, scores: rec.scores, autonomy: rec.autonomy, own: { scores: rec.own.scores, autonomy: rec.own.autonomy, replayed: rec.own.replayed, scored: rec.own.scored, history: rec.own.history, losses: losses(rec.own.scores) }, history: rec.history, live: rec.live, recent: rec.recent, counts: rec.counts, config: rec.config, versions: rec.versions, currentVersion: rec.currentVersion, losses: losses(rec.scores) },
   };
 });
+
+// Read-only and the same everywhere: a real run from our demo space, for sites without Rovo.
+resolver.define('getRecordedRun', () => recordedRun());
 
 resolver.define('loadSampleStep', async (req) => {
   const projectKey = projectKeyOf(req);

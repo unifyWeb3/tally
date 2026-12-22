@@ -3,7 +3,8 @@ import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Strong, Lozenge, Button, ProgressBar, SectionMessage,
   DynamicTable, Spinner, Toggle, Label, Link, Code, Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, rovo } from '@forge/bridge';
+import { RecordedRun } from './RecordedRun.jsx';
 
 const pct = (x) => (x === null || x === undefined ? '–' : `${Math.round(x * 100)}%`);
 const frac = (a, b) => (b ? `${a} of ${b}` : '–');
@@ -146,6 +147,17 @@ const App = () => {
   const [state, setState] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(null);
+  const [showRun, setShowRun] = useState(false);
+  const [noRovo, setNoRovo] = useState(false);
+
+  // Opens Rovo chat with Tally and the prompt filled in. On a site without Rovo, say so and offer the recorded run.
+  const ask = (prompt) => async () => {
+    try {
+      if (!(await rovo.isEnabled())) { setNoRovo(true); return; }
+      await rovo.open({ type: 'forge', agentName: 'Tally triage', agentKey: 'tally-triage', prompt });
+      setNoRovo(false);
+    } catch { setNoRovo(true); }
+  };
 
   const refresh = useCallback(async () => {
     try {
@@ -188,6 +200,7 @@ const App = () => {
 
   const { record: r, sample, sampleInfo, isAdmin, settings, demo, demoInfo } = state;
   const { own } = r;
+  if (showRun) return <RecordedRun onClose={() => setShowRun(false)} Permissions={Permissions} History={History} />;
   const loadSample = load('loadSampleStep', { next: sample?.next || 0, total: sampleInfo.history + sampleInfo.test });
   const loadDemo = load('loadDemoStep', { next: demo?.next || 0, total: demoInfo.closed + demoInfo.open });
   const loadingDemo = loading?.step === 'loadDemoStep' ? loading : null;
@@ -222,7 +235,18 @@ const App = () => {
           : null}
         {own.replayed < min && (
           <SectionMessage appearance="information" title={own.replayed ? 'Keep testing' : 'Start here: test Tally on issues you already closed'}>
-            <Text>Open Rovo chat, choose Tally triage and send: <Strong>Test yourself on this space's past issues</Strong>. It takes 10 at a time and changes nothing in Jira.</Text>
+            <Text>In Rovo chat, choose Tally triage and send: <Strong>Test yourself on this space's past issues</Strong>. It takes 10 at a time and changes nothing in Jira.</Text>
+          </SectionMessage>
+        )}
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {own.replayed < min && <Button appearance="primary" onClick={ask("Test yourself on this space's past issues")}>Test Tally in Rovo</Button>}
+          {own.replayed >= min && <Button appearance="primary" onClick={ask('Triage the next 10 issues in this project')}>Triage open issues in Rovo</Button>}
+          <Button onClick={() => setShowRun(true)}>See a recorded run</Button>
+          {!own.scored && !noRovo && <Text size="small">No Ask Rovo button on this site? The recorded run shows what Tally does.</Text>}
+        </Inline>
+        {noRovo && (
+          <SectionMessage appearance="warning" title="Rovo chat didn't open on this site">
+            <Text>Tally's agent runs in Rovo, so it can't triage here until an organization admin turns Rovo on. You can still see a recorded run from our demo space.</Text>
           </SectionMessage>
         )}
         <History items={own.history} />
