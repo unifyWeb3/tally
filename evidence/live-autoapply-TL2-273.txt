@@ -12,4 +12,13 @@ Sealed 1 call before seeing the answers. Applied on their own: 1 (duplicates). S
 - Status: Done.
 - Linked work items: "duplicates TL2-5". Created by Tally's auto-apply; nobody pressed Accept.
 - Priority: Critical, unchanged by Tally (its Low is still a suggestion awaiting a person, as the report says).
-- Not yet seen: the Resolution field and the Tally issue panel (Undo button).
+- Not yet seen: the Resolution field.
+
+## Tally issue panel, from the user's screenshot (2026-12-22)
+- "Sealed 21 Dec 2026 10:02 UTC, record #188, confidence 0.80".
+- "Duplicate -> TL2-5: Applied by Tally on its own", "Was: Backlog", with an "Undo duplicate" button (not pressed).
+- "Priority -> Low: Suggested, waiting for you", with Accept and Reject.
+
+## Rovo Studio check of the rovo:mcp tools (development 2.9.0, 2026-12-22)
+- A custom agent ("Tally Test") lists Tally's three tools and answered "Show the TL2 track record" correctly.
+- Not yet tested: the same tools from an MCP client outside Atlassian.
