@@ -22,7 +22,7 @@ undoes too much of its work, it loses that permission automatically.
 | | |
 | --- | --- |
 | **Category** | Apps for Software Teams. A new app: first commit 21 December 2026 |
-| **Bonus prizes entered** | Best Agents (Rovo) and Atlassian MCP |
+| **Bonus prize entered** | Best Agents (Rovo) |
 | **Rovo agent** | [`rovo:agent`](manifest.yml) with three actions: get a batch, submit calls, read the record |
 | **Atlassian MCP** | [`rovo:mcp`](manifest.yml), read-only: an AI coding tool can check whether a bug is already reported, or ask what Tally has earned ([tools and setup](docs/mcp.md)), plus a [skill file](skills/check-before-filing/SKILL.md) |
 | **Jira** | `jira:projectPage`, `jira:issuePanel`, an issue-updated `trigger` and a daily `scheduledTrigger` |
