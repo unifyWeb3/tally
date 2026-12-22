@@ -19,11 +19,11 @@ The [Jira Triage Agent][jta] covers more fields and lets admins choose how much 
 
 ## Try it
 
-You need a Jira Cloud site with Rovo, and site admin rights.
+You need a Jira Cloud site with Rovo, and site admin rights. **Check first that Jira shows an Ask Rovo button at the top right.** Without it, Tally installs but you can't chat with it. An organization admin can check Rovo at admin.atlassian.com ([Atlassian's guide](https://support.atlassian.com/organization-administration/docs/manage-rovo-access/)).
 
 1. [Install Tally][install] and choose your site.
 2. Create an empty **company-managed** space. In its tab row, select **+**, then **Tally**.
-3. No closed issues yet? Press **Load a demo team**: 140 closed issues from Apache Kafka's public Jira, plus 5 open ones we wrote.
+3. No closed issues yet? Press **Load a demo team**: 140 closed issues from Apache Kafka's public Jira, plus 5 open ones we wrote. It takes about three minutes.
 4. In Rovo chat, choose **Tally triage** and send `Test yourself on this space's past issues`. Each run tests 10. A field needs 30, so run it at least three times.
 5. Go back to the Tally tab and press **Refresh**. Each field says **May act alone** or **Must ask**, and why.
 6. Send `Triage the next 10 issues in this project`. Where Tally has permission, it links duplicates itself. Everywhere else it suggests, and you accept or reject on the issue.
