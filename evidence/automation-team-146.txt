@@ -1,0 +1,22 @@
+Tally as a Jira Automation step, space TEAM on the demo site, 22 December 2026, development build 4.9.0.
+
+Flow: "Work item created" > "Use agent" (Tally triage) > "Tally - seal and act on the agent's call".
+Turned on for this one test, then turned off again. TEAM-146 is an issue we wrote for it, worded to resemble TEAM-72.
+Nobody was in chat. TEAM had already lost its duplicate permission, so the right result is a suggestion, not a link.
+
+Jira's audit log for the run (Lagos time, status Success)
+12:17:13  Work item created
+12:17:14  Use agent
+12:17:25  Tally - seal and act on the agent's call
+
+Tally's Forge log (UTC)
+11:17:21  evidence TEAM-146: jqlHits=61 jqlOlder=60 listedAdded=85 ranked=69 returned=5
+11:17:29  automation TEAM-146: {"priority":"blocked: Tally cannot rank Critical, so it leaves the priority alone","duplicates":"suggested"}
+
+The Tally panel on TEAM-146
+Sealed 22 Dec 2026 11:17 UTC, record #98, fa0c80097af2dc0a, confidence 0.80
+Priority > Low: blocked by a guard. This site gives new issues the priority "Critical", which is not one of the five Tally knows.
+Duplicate > TEAM-72: suggested, waiting for you
+Why: TEAM-146 describes a socket leak in a test echo server due to a race condition, which is exactly what E1 (TEAM-72) covers.
+
+What this does not show: a link made without asking from a flow. We only tested it where permission had been lost.
