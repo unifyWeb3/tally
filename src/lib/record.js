@@ -37,7 +37,9 @@ function itemsOf(calls, current) {
     if (!verdicts.size) live.pending += 1;
     for (const [field, e] of verdicts) {
       live[e.result] = (live[e.result] || 0) + 1;
-      const right = e.result === 'accepted' || e.result === 'kept';
+      // Nobody touching a change for 7 days is silence, not agreement: it is counted here but never scored.
+      if (e.result === 'kept') continue;
+      const right = e.result === 'accepted';
       const truth = right ? pred : {
         priority: field === 'priority' ? e.finalPriority || null : pred.priority,
         duplicateOf: field === 'duplicates' ? null : pred.duplicateOf,
@@ -162,7 +164,7 @@ export function recordText(rec, projectKey) {
   const o = rec.own;
   const oa = o.scores.agent;
   const lines = [
-    `YOUR ISSUES (${projectKey}). The only record that lets Tally act on your issues: ${o.replayed} closed issues tested blind, ${live.accepted + live.kept} live calls accepted or kept, ${live.rejected + live.reverted} rejected or undone.`,
+    `YOUR ISSUES (${projectKey}). The only record that lets Tally act on your issues: ${o.replayed} closed issues tested blind, ${live.accepted} live calls accepted, ${live.rejected + live.reverted} rejected or undone, ${live.kept} left alone for 7 days and not scored.`,
     ...(o.scored ? [
       `  Duplicates: ${oa.duplicates.called - oa.duplicates.right} of ${oa.duplicates.called} flags wrong; found ${oa.duplicates.found} of ${oa.duplicates.truth} that your team linked. ${status(o.autonomy.duplicates)}.`,
       `  Priority: exact ${pct(oa.priority.exact)} (always the most common ${pct(o.scores.mode.priority.exact)}, text match ${pct(o.scores.text.priority.exact)}). ${status(o.autonomy.priority)}.`,

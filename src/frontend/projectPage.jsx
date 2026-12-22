@@ -236,7 +236,7 @@ const App = () => {
         <Heading size="medium">On your issues</Heading>
         <Permissions track={own} minScored={min} scope="on your issues yet" />
         {own.scored > 0
-          ? <Text size="small">{`From ${own.replayed} closed issues tested blind and what your team did with ${r.live.calls} live calls (${r.live.accepted + r.live.kept} accepted or kept, ${r.live.rejected + r.live.reverted} rejected or undone, ${r.live.pending} waiting).`}</Text>
+          ? <Text size="small">{`From ${own.replayed} closed issues tested blind and what your team did with ${r.live.calls} live calls (${r.live.accepted} accepted, ${r.live.rejected + r.live.reverted} rejected or undone, ${r.live.kept} left alone and not scored, ${r.live.pending} waiting).`}</Text>
           : null}
         {own.replayed < min && (
           <SectionMessage appearance="information" title={own.replayed ? 'Keep testing' : 'Start here: test Tally on issues you already closed'}>

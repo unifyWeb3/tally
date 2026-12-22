@@ -54,7 +54,7 @@ export function checkPriority({ current, proposed, setByHuman }) {
     return { ok: false, reason: `Tally cannot rank ${rank(current) < 0 ? current : proposed}, so it leaves the priority alone` };
   }
   if (setByHuman && rank(proposed) < rank(current)) {
-    return { ok: false, reason: `a person set ${current}; Tally never lowers a human's priority` };
+    return { ok: false, reason: `${current} may have been set by a person, so Tally won't lower it` };
   }
   return { ok: true, change: true };
 }

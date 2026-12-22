@@ -390,6 +390,15 @@ test('three undone live calls take permission away, and the wrong-flag count sho
   assert.ok(two.own.scores.agent.duplicates.called === 12);
 });
 
+test('a change nobody touched for 7 days is not scored, so silence cannot win permission back', () => {
+  const lost = [...blind(30), ...liveCall(1, 'reverted'), ...liveCall(2, 'reverted'), ...liveCall(3, 'reverted')];
+  const quiet = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].flatMap((i) => liveCall(i, 'kept'));
+  const rec = buildRecord(chainAll([...lost, ...quiet]));
+  assert.equal(rec.live.kept, 12);
+  assert.equal(rec.own.autonomy.duplicates.mode, 'suggest');
+  assert.equal(rec.own.scores.agent.duplicates.called, 13);
+});
+
 test('live outcomes: only the last verdict counts, and accepts never raise "found"', () => {
   const rec = buildRecord(chainAll([...blind(3), ...liveCall(1, 'accepted', 'accepted', 'reverted'), ...liveCall(2, 'accepted')]));
   assert.equal(rec.live.reverted, 1);

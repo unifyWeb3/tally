@@ -1,5 +1,5 @@
 // Daily scheduled trigger: an auto-applied change on a live issue that nobody reverted
-// within 7 days becomes a "kept" outcome in the record.
+// within 7 days becomes a "kept" outcome in the record. It is sealed but never scored: silence isn't agreement.
 import { kvs, WhereConditions } from '@forge/kvs';
 import { append, setIssueState } from '../lib/store.js';
 

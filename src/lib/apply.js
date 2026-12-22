@@ -43,6 +43,8 @@ export async function undoField(project, issueKey, field, by) {
   const st = await getIssueState(issueKey);
   const s = st?.fields?.[field];
   if (!s || s.status !== 'applied') throw new Error(`nothing applied for ${field}`);
+  // Someone made this change by hand in Jira, so there is nothing of Tally's to restore.
+  if (!s.previous) throw new Error('A person made this change in Jira. Change it back there and Tally will count it.');
   if (field === 'priority') {
     if (s.previous.priority) await jira.setPriority(issueKey, s.previous.priority);
   } else {

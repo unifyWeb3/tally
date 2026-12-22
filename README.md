@@ -87,14 +87,14 @@ flowchart LR
 
 | Step | What happens | Where to check |
 | --- | --- | --- |
-| **1. Blind test** | The agent gets only the text and similar earlier issues, under made-up keys. Priority, status, resolution, links and real keys are hidden, and remarks such as "duplicate of" are removed. | [`replay.js`](src/lib/replay.js), [`privacy.test.js`](test/privacy.test.js) |
-| **2. Sealed first** | Each call goes into an append-only hash chain. Only then does Tally read what your team decided. | [`submitCalls.js`](src/actions/submitCalls.js), [`chain.js`](src/lib/chain.js) |
+| **1. Blind test** | The agent gets only the text and similar earlier issues, under made-up keys. The issue's own priority, status, resolution, links and real key are hidden, and remarks such as "duplicate of" are removed. | [`replay.js`](src/lib/replay.js), [`privacy.test.js`](test/privacy.test.js) |
+| **2. Sealed first** | Each call goes into an append-only hash chain. Only then is it compared with what your team decided. | [`submitCalls.js`](src/actions/submitCalls.js), [`chain.js`](src/lib/chain.js) |
 | **3. Scored** | Against your team's decision, and against two simple rivals: always picking the most common priority, and plain text matching. | [`score.js`](src/lib/score.js) |
-| **4. Permission** | Set by code, per field. It needs 30 results and must beat both rivals. Duplicates also need 5 flags with 85% right. Priority must also catch 80% of urgent issues, with 60% of its urgent calls right. | [`autonomy.js`](src/lib/autonomy.js), [`permissions.test.js`](test/permissions.test.js) |
-| **5. Losing it** | Accepting, rejecting, undoing or editing the issue in Jira counts as a result. If any check fails, including 3 misses in the last 10, the field goes back to asking. Checked again before every call. | [`outcome.js`](src/lib/outcome.js), [lost in KT](evidence/demo-team-kt-lost.txt) |
+| **4. Permission** | Set by code, per field. It needs 30 results and must beat both rivals. Duplicates also need 5 flags with 85% right. Priority also needs 5 urgent issues, must catch 80% of them, and 60% of its urgent calls must be right. | [`autonomy.js`](src/lib/autonomy.js), [`permissions.test.js`](test/permissions.test.js) |
+| **5. Losing it** | Accepting, rejecting, undoing or editing the issue in Jira counts as a result. Silence doesn't. If any check fails, including 3 misses in the last 10, the field goes back to asking. Checked again before every call. | [`outcome.js`](src/lib/outcome.js), [lost in KT](evidence/demo-team-kt-lost.txt) |
 
 **Safety.** A duplicate must be one of the issues Tally showed the agent. Acting alone, Tally only links it; closing it
-takes a person. It never lowers a priority a person set. If the record is altered, nothing acts alone
+takes a person. It never lowers a priority a person set. If an entry is changed, or removed from the middle, nothing acts alone
 ([`guards.js`](src/lib/guards.js)).
 
 ## Results
@@ -120,7 +120,10 @@ They show how much results vary from run to run. They are not two different data
 - **Kafka's issues are public,** so the AI model may have seen them in training. Your own issues wouldn't have that problem.
 - **A third of the test issues are duplicates,** far more than usual. That makes wrong flags less likely than on normal issues.
 - **It misses almost half the duplicates.** 6 of 13 in each run. A missed one stays open for a person.
-- **Priority failed.** In TEAM it only tied with always saying "Medium".
+- **Priority failed, and couldn't have passed.** The bar needs 5 urgent issues and this test has 3. It also missed both
+  urgent bars, and in TEAM it only tied with always saying "Medium".
+- **The priority test leaked.** In TEAM, 19 of the 40 test issues had already appeared as evidence for another issue, with
+  their priority, by the time they were tested. Duplicate links were never shown.
 - **The undos were staged.** We undid correct links on purpose. That shows Tally reacts to your team's disagreement, not that
   it catches its own mistakes.
 - **We wrote the issues it linked alone,** to resemble older ones.
@@ -140,8 +143,8 @@ Tally's page shows whole percentages, so 23 of 40 (57.5%) appears there as 57%, 
 | --- | --- | --- |
 | The issues | Public Apache Kafka issues and what its maintainers decided | A demo team is Kafka's history, not yours. 13 of its newest 40 issues are duplicates, far more than usual, so the test has enough to score. The 5 open issues labelled `tally-staged` are ours. |
 | The agent's calls | Made by Rovo, scored by code. Nothing is hardcoded. | Two fields only. Priority needs Jira's five standard names; Tally leaves other names alone. |
-| The blind test | The answer is read only after the call is sealed | It can leak a little. Rovo is told not to search for a tested issue, but we can't make that impossible. Evidence shows today's priority of older issues. |
-| The record | Checked every time it is used | Tamper-evident, not tamper-proof. Nothing outside the app anchors it. |
+| The blind test | The agent isn't given the tested issue's own answer, and is scored only after its call is sealed | It can leak. Evidence shows today's priority of older issues, and some of those are test issues too. Rovo is told not to search for a tested issue, but we can't make that impossible. |
+| The record | Checked every time it is used | Tamper-evident, not tamper-proof. Nothing outside the app anchors it, so cutting off the newest entries would go unnoticed. TEAM's raw records are in this repo; for KT we have only the text of Tally's page. |
 | "By itself" | No person approves the individual link | In chat, Rovo still asks you to confirm each batch. |
 | New issues as they arrive | A Jira Automation flow ran Tally on a new issue with nobody in chat, and left a suggestion ([log](evidence/automation-team-146.txt)) | Tested once, in a space that had lost its permission. We haven't seen a flow link an issue by itself yet. |
 | MCP | `get-record` answered a client outside Atlassian | Read-only on purpose, and off until a site admin turns on Tally's tools under Connected apps. |
